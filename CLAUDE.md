@@ -1,0 +1,101 @@
+# CLAUDE.md — Tribunal project context
+
+Read this file before any work in this repository. Keep it up to date: when a
+step finishes or a decision changes, update the "Status" and "Decisions" sections
+in the same commit.
+
+## What this project is
+
+The Tribunal puts one hard decision from a well-known story before 7 AI agents
+and returns separate, reasoned verdicts.
+
+- Case: **TRB-JS-001**. Was Jon Snow justified in killing Daenerys Targaryen
+  (HBO's *Game of Thrones*, up to S8E6 "The Iron Throne")?
+- 4 advocates. Defense: Jon Snow, Tyrion Lannister. Prosecution: Daenerys
+  Targaryen, Grey Worm.
+- 3 judges. A: Duty and Right (Kant). B: Harm and Liberty (Mill).
+  C: Power and Responsibility (Arendt).
+- Source material: `docs/Tribunal_Jon_Snow_Case_Asset_Pack.docx` (charge sheet,
+  advocate profiles, judge profiles, required output formats).
+- Deadline: Monday 18 January 2027, 23:59 Israel time. Only what is in this
+  repository at the deadline counts.
+
+## Rules the code must never break
+
+1. Each advocate runs separately and receives only the charge sheet.
+2. Each judge runs separately and receives the charge sheet, all 4 advocate
+   arguments and the verdict format. **A judge never sees another judge's ruling.**
+3. The protocol shows the 3 verdicts side by side. **No combined answer, summary,
+   majority or vote count.**
+4. A verdict is exactly `JUSTIFIED` or `NOT JUSTIFIED`.
+5. Every model call goes through the one model client (`tribunal/client.py`,
+   step 4). The client logs model, role, prompt tokens, completion tokens, cost,
+   latency and outcome for each call.
+6. Each run also outputs a budget: tokens for each of the 7 agents plus the
+   run's total cost.
+7. Recommendations (what Jon *should* have done, or advice to the reader) are
+   out of scope.
+8. Evidence: only the charge sheet's agreed facts and the HBO series. No novels,
+   interviews, fan theories or real-world criminal law. Guesses must be labeled
+   as guesses.
+
+## Repository and process rules
+
+- Commit before every agent run, with honest, atomic commit messages that say
+  what changed.
+- Work happens over time, documented as it happens (the course checker wants
+  commits on at least 5 different days over at least 2 weeks).
+- Prompts are versioned: a change adds a new file (`*.v2.md`) and keeps the old one.
+- Never commit secrets. The API key lives in `.env`, which is git-ignored;
+  `.env.example` shows the variable names only.
+- Verification gates (tests in `tests/`) must pass before a commit.
+- Keep the final state ready to merge.
+
+## Layout
+
+```
+case/              charge sheet, written as a specification
+prompts/advocates/ 4 versioned advocate prompts
+prompts/judges/    3 versioned judge prompts
+tribunal/          Python package: client, run orchestration, protocol, budget
+runs/              saved outputs of each run (protocol, budget, call log)
+tests/             verification gates (pytest)
+docs/              course material, model comparison notes
+```
+
+## How to work here
+
+- Language: Python (3.14 installed, run with `py` on this machine).
+- Setup: `py -m venv .venv`, then `.venv\Scripts\activate`, then
+  `pip install -r requirements.txt`.
+- Tests: `pytest`.
+- Models: through OpenRouter (one API key, many models). The provider is a single
+  setting in the client, so it can change without a rewrite. Until step 5 a fake
+  model is used, so no key and no cost are needed.
+
+## Plan
+
+1. Foundation: this file, README, folder structure, requirements. ← done
+2. Charge sheet as a specification in `case/TRB-JS-001.md`.
+3. The 7 agent prompts, versioned, in `prompts/`.
+4. Engine with a fake model: client and logging, run order, protocol, budget,
+   verification gates.
+5. First real run: 1 model for all 7 roles.
+6. 2 models: one for advocates, one for judges. Compare quality and cost.
+7. Up to 7 models through OpenRouter. Compare quality and cost.
+8. Read lesson slides 4, 6, 7; final clean-up; ready to merge.
+
+## Status
+
+- 2026-12-22: Step 1 done (foundation).
+
+## Decisions
+
+- 2026-12-22: Python chosen as the language.
+- 2026-12-22: Steps 1–4 use a fake model so they cost nothing; OpenRouter is
+  needed from step 5. Whether the user has an OpenRouter key is still open.
+
+## Open questions
+
+- Do lesson slides 4, 6 and 7 add instructions? (Not read yet.)
+- OpenRouter key: does the user have one, or does the course provide credit?
