@@ -61,4 +61,4 @@ Coming in step 4. See the plan in `CLAUDE.md`.
 
 ## Status
 
-Work in progress. Steps 1–2 of 8 are done (foundation, charge sheet spec).
+Work in progress. Steps 1–3 of 8 are done (foundation, charge sheet spec, 7 agent prompts).

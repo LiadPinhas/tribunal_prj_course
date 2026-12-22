@@ -77,7 +77,7 @@ docs/              course material, model comparison notes
 
 1. Foundation: this file, README, folder structure, requirements. ✓
 2. Charge sheet as a specification in `case/TRB-JS-001.md`. ✓
-3. The 7 agent prompts, versioned, in `prompts/`.
+3. The 7 agent prompts, versioned, in `prompts/`. ✓
 4. Engine with a fake model: client and logging, run order, protocol, budget,
    verification gates.
 5. First real run: 1 model for all 7 roles.
@@ -91,6 +91,9 @@ docs/              course material, model comparison notes
 - 2026-12-22: Step 2 done. Charge sheet spec in `case/TRB-JS-001.md` with IDs
   (F1–F8 facts, Q1–Q6 open questions, E1–E4 evidence rules, P1–P6 process,
   A1–A9 acceptance criteria). Gate: `tests/test_charge_sheet.py`.
+- 2026-12-22: Step 3 done. 7 prompts (v1) in `prompts/`, loader in
+  `tribunal/prompts.py`, versioning rules in `prompts/README.md`.
+  Gate: `tests/test_prompts.py`.
 
 ## Decisions
 
