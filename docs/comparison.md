@@ -68,7 +68,52 @@ measure. A different verdict is not better or worse.
 
 ## Stage 2: two models
 
-Not run yet.
+### Advocates `nvidia/nemotron-3.5-super-vl:free`, judges `nvidia/nemotron-3-ultra-550b-a55b:free`
+
+- Run: `runs/2026-12-22_170200_split/` · commit `6d6f504` · prompts v1
+- Design: the judges keep the stage 1 model and prompts. Only the advocates'
+  model changes, so differences trace back to it (or to chance, see below).
+
+| Measure | Stage 1 | Stage 2 | Change |
+|---|---|---|---|
+| Format conformance | 7/7 first try | 7/7 first try | same |
+| Total tokens | 39,205 | 55,804 | **+42%** |
+| Advocate completion tokens | 687–1,182 | 3,482–5,668 | **about 5×** |
+| Advocate answer length (words) | 346–522 | 478–710 | about +25% |
+| Judge prompt tokens | 5,438–5,456 | 6,145–6,163 | +13% (longer arguments to read) |
+| Judge completion tokens | 2,252–2,475 | 2,027–2,873 | similar |
+| Cost | $0.00 | $0.00 | same (free models) |
+| Latency, total | 205.8 s | 559.6 s | **2.7× slower** |
+| Fact citations (all 7 answers) | — | 138 F-citations, none invalid | — |
+
+| | Judge A — Duty and Right | Judge B — Harm and Liberty | Judge C — Power and Responsibility |
+|---|---|---|---|
+| Stage 1 verdict | NOT JUSTIFIED | JUSTIFIED | JUSTIFIED |
+| Stage 2 verdict | NOT JUSTIFIED | JUSTIFIED | **NOT JUSTIFIED** |
+
+**Observations**
+
+- **The smaller model was not cheaper in tokens.** Its answers were only about
+  25% longer, yet it used about 5× the completion tokens. The difference is
+  hidden reasoning ("thinking") tokens, which are billed as completion tokens but
+  do not appear in the answer. On a paid model this would have cost more, not
+  less, and it was 2.7× slower. "Smaller model" does not mean "cheaper run".
+- **The advocates got more thorough.** They cite more facts, link their points
+  to the open questions (Q1–Q3), make the admissions their profiles require
+  (e.g. Grey Worm admits executing prisoners and his own bias), and label
+  guesses as guesses ("guess based on F1").
+- **Citation slip, Grey Worm:** "I loved Daenerys and lost Missandei (F7, F8)".
+  F7 says *Jon* loved Daenerys, and Missandei is not in F8. The claim about
+  Missandei is from the series and allowed, but the citations are wrong.
+- **Judge B kept to its profile this time:** no guessed numbers (stage 1 used
+  "millions"). Same judge model and prompt, so this was chance, not a fix. The
+  v2 prompt is still worth doing.
+- **Judge C changed its verdict** with the same model and the same prompt. Its
+  stage 2 ruling stresses that Jon also acted as "a single hand", in secret,
+  without trying any public alternative. The longer, more detailed arguments may
+  have pushed it there, but **with one run per stage this cannot be told apart
+  from ordinary model randomness.** Repeating each stage would be needed to say
+  more.
 
 ## Stage 3: up to seven models
 

@@ -94,7 +94,7 @@ docs/              course material, model comparison notes
 4. Engine with a fake model: client and logging, run order, protocol, budget,
    verification gates. ✓
 5. First real run: 1 model for all 7 roles. ✓
-6. 2 models: one for advocates, one for judges. Compare quality and cost.
+6. 2 models: one for advocates, one for judges. Compare quality and cost. ✓
 7. Up to 7 models through OpenRouter. Compare quality and cost.
 8. Read lesson slides 4, 6, 7; final clean-up; ready to merge.
 
@@ -115,6 +115,10 @@ docs/              course material, model comparison notes
   rate limits (429), recorded in runs/; client now backs off on 429. Second
   attempt with free Nemotron 3 Ultra succeeded: 7/7 valid first try, 39,205
   tokens, $0. Results and quality notes in `docs/comparison.md`.
+- 2026-12-22: Step 6 done. Profile `split`: Nemotron 3.5 Super (advocates),
+  Nemotron 3 Ultra (judges). 7/7 valid first try, 55,804 tokens (+42%), 2.7×
+  slower: the smaller model spent ~5× completion tokens on hidden reasoning.
+  Judge C's verdict changed; one run per stage can't separate cause from chance.
 
 ## Decisions
 
@@ -126,6 +130,8 @@ docs/              course material, model comparison notes
   so runs stay comparable. Free pools are shared and often rate-limited: probe a
   model with a tiny request before a run.
 - 2026-12-22: Failed runs are committed too, as part of the honest record.
+- 2026-12-22: Change one thing per stage (step 6 changed only the advocates'
+  model; Judge B's v2 prompt waits, so it is not mixed into a model change).
 
 - 2026-12-22: A broken answer (wrong format) or failed call gets one retry with
   the problems listed; a second failure stops the run, and run.json records it.
@@ -138,6 +144,9 @@ docs/              course material, model comparison notes
   tyranny of the majority".
 
 ## Open questions
+
+- One run per stage can't separate a real effect from model randomness. Repeat
+  runs per profile (free models allow it) before drawing conclusions?
 
 - Do lesson slides 4, 6 and 7 add instructions? (Not read yet.)
 - Judge B (v1) used guessed numbers ("millions") against its profile. Make a
