@@ -193,30 +193,40 @@ class OpenRouterBackend:
     name = "openrouter"
     url = "https://openrouter.ai/api/v1/chat/completions"
 
-    def __init__(self, api_key: str | None = None, timeout_s: float = 180.0):
+    def __init__(self, api_key: str | None = None, timeout_s: float = 180.0,
+                 rate_limit_waits_s: tuple[float, ...] = (15.0, 30.0, 60.0),
+                 sleep: Callable[[float], None] = time.sleep):
         self.api_key = api_key or os.environ.get("OPENROUTER_API_KEY", "")
         if not self.api_key:
             raise RuntimeError(
                 "OPENROUTER_API_KEY is not set. Copy .env.example to .env and add your key."
             )
         self.timeout_s = timeout_s
+        # Free models share a rate-limited pool. On HTTP 429, wait and try again,
+        # longer each time, before giving up.
+        self.rate_limit_waits_s = rate_limit_waits_s
+        self.sleep = sleep
 
     def complete(self, request: Request) -> Completion:
         import httpx
 
-        response = httpx.post(
-            self.url,
-            headers={"Authorization": f"Bearer {self.api_key}"},
-            json={
-                "model": request.model,
-                "messages": [
-                    {"role": "system", "content": request.system},
-                    {"role": "user", "content": request.user},
-                ],
-                "usage": {"include": True},
-            },
-            timeout=self.timeout_s,
-        )
+        for wait in (*self.rate_limit_waits_s, None):
+            response = httpx.post(
+                self.url,
+                headers={"Authorization": f"Bearer {self.api_key}"},
+                json={
+                    "model": request.model,
+                    "messages": [
+                        {"role": "system", "content": request.system},
+                        {"role": "user", "content": request.user},
+                    ],
+                    "usage": {"include": True},
+                },
+                timeout=self.timeout_s,
+            )
+            if response.status_code != 429 or wait is None:
+                break
+            self.sleep(wait)
         response.raise_for_status()
         data = response.json()
         if "error" in data:
