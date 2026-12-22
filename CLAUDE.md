@@ -131,6 +131,10 @@ docs/              course material, comparison.md (model progression),
 - 2026-12-22: Step 8 started. Requirements audit in `docs/requirements.md`;
   GitHub Actions runs the tests on every push (`.github/workflows/tests.yml`);
   removed placeholder files. Waiting for lesson slides 4, 6, 7.
+- 2026-12-22: Re-run of `multi` (first with Judge B v2 and the side check)
+  failed: daily free cap reached. Plan for 2026-12-23: (1) make the client stop
+  at once on the daily-cap 429 instead of waiting and retrying; (2) test the 6
+  models (6 requests); (3) re-run `multi`.
 - 2026-12-22: `judge_b_harm.v2`: forbids any number or count of people; gate
   enforces it via front matter `no_casualty_counts: true`. Not run yet. The same
   habit appears in Judge A, Grey Worm and Jon Snow answers (not changed).
@@ -145,6 +149,10 @@ docs/              course material, comparison.md (model progression),
   so runs stay comparable. Free pools are shared and often rate-limited: probe a
   model with a tiny request before a run.
 - 2026-12-22: Failed runs are committed too, as part of the honest record.
+- 2026-12-22: Stay on the free tier (no credit). Its hard cap is **50
+  free-model requests per day**, reset at 00:00 UTC (02:00 Israel). Budget
+  each day: availability tests cost 1 request per model; a run costs at least
+  7, and each 429 retry adds more. Test only the models a run needs.
 - 2026-12-22: The advocate gate also checks the side: the Position's first
   sentence must say "justified" (defense) or "not justified" (prosecution).
 - 2026-12-22: Change one thing per stage (step 6 changed only the advocates'
