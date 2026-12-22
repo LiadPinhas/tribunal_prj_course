@@ -82,7 +82,7 @@ def _call_agent(client: ModelClient, agent_id: str, model: str, user: str) -> Ag
         if completion is None:
             last_problems = [record.error]
             continue
-        problems = validate(prompt.role, completion.text, prompt.meta.get("side"))
+        problems = validate(prompt.role, completion.text, prompt.meta)
         if not problems:
             return AgentResult(prompt, model, completion.text.strip(), attempt)
         client.mark(record, "invalid_format", "; ".join(problems))

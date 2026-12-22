@@ -28,6 +28,15 @@ CLOSING_MAX_WORDS = 120
 # A Position that says the killing was NOT justified (prosecution's side).
 _AGAINST_RE = re.compile(r"\b(?:not|never|wasn['’]t|isn['’]t)\s+justified\b|\bunjustified\b",
                          re.IGNORECASE)
+# A number or count of people ("thousands", "10,000 people"). The charge sheet
+# gives no such numbers, so in an answer they are guesses presented as facts.
+# List markers ("1. People ...") and fact IDs ("F2") do not match.
+_CASUALTY_COUNT_RE = re.compile(
+    r"\b(?:hundreds|thousands?|millions?|countless)\b"
+    r"|\b\d[\d,]*(?![.\d])\s+(?:people|lives|deaths|dead|civilians|soldiers|men|women"
+    r"|children|innocents|citizens)\b",
+    re.IGNORECASE,
+)
 _HEADING_RE = re.compile(r"^##\s+(.+?)\s*$", re.MULTILINE)
 _ITEM_RE = re.compile(r"^\s*\d+[.)]\s+\S", re.MULTILINE)
 
@@ -106,8 +115,22 @@ def validate_advocate(text: str, side: str | None = None) -> list[str]:
     return problems
 
 
-def validate_judge(text: str) -> list[str]:
+def casualty_counts(text: str) -> list[str]:
+    """Every number or count of people in the text, as written."""
+    return [m.group(0) for m in _CASUALTY_COUNT_RE.finditer(text)]
+
+
+def validate_judge(text: str, no_casualty_counts: bool = False) -> list[str]:
+    """``no_casualty_counts``: the judge's profile forbids numbers of people."""
     body, problems = _check_headings(text, JUDGE_SECTIONS)
+    if no_casualty_counts:
+        found = casualty_counts(text)
+        if found:
+            problems.append(
+                "do not state numbers or counts of people (found: "
+                + ", ".join(repr(f) for f in dict.fromkeys(found))
+                + "); use the charge sheet's words, such as 'huge numbers'"
+            )
     if "Verdict" in body and clean_verdict(body["Verdict"]) not in VERDICTS:
         problems.append(
             f"Verdict must be exactly JUSTIFIED or NOT JUSTIFIED; got {body['Verdict']!r}"
@@ -122,5 +145,10 @@ def validate_judge(text: str) -> list[str]:
     return problems
 
 
-def validate(role: str, text: str, side: str | None = None) -> list[str]:
-    return validate_judge(text) if role == "judge" else validate_advocate(text, side)
+def validate(role: str, text: str, meta: dict[str, str] | None = None) -> list[str]:
+    """Check an answer against its format and the rules in its prompt's front
+    matter (``side`` for advocates, ``no_casualty_counts`` for judges)."""
+    meta = meta or {}
+    if role == "judge":
+        return validate_judge(text, meta.get("no_casualty_counts") == "true")
+    return validate_advocate(text, meta.get("side"))

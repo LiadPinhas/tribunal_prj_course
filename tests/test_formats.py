@@ -117,3 +117,37 @@ def test_position_without_a_side_is_caught():
     vague = GOOD_ADVOCATE.replace("[FAKE OUTPUT for x] The killing was justified (placeholder position).",
                                   "This is a hard case with many factors.")
     assert any("first sentence" in p for p in validate_advocate(vague, side="defense"))
+
+
+# --- No casualty counts (Judge B v2) -----------------------------------------
+
+from tribunal.formats import casualty_counts, validate, validate_judge
+
+
+def test_casualty_counts_found():
+    assert casualty_counts("killing thousands, then millions") == ["thousands", "millions"]
+    assert casualty_counts("10,000 people died; 500 soldiers fled") == ["10,000 people",
+                                                                        "500 soldiers"]
+    assert casualty_counts("countless lives were lost") == ["countless"]
+
+
+def test_casualty_counts_ignore_list_markers_ids_and_charge_sheet_wording():
+    text = ("1. People were burned (F2).\n2. Huge numbers of soldiers and ordinary "
+            "people died (F2), in Season 8, Episode 6. 3 judges ruled.")
+    assert casualty_counts(text) == []
+
+
+def test_judge_b_v1_ruling_is_caught_real_case():
+    """Regression: in run 2026-12-22_164406_single, Judge B (v1) wrote 'millions'
+    and 'thousands of lives', against its profile. v2 forbids it; this gate
+    enforces it."""
+    text = (FIXTURES / "judge_b_v1_with_counts.md").read_text(encoding="utf-8")
+    assert validate_judge(text) == []  # format alone is fine
+    problems = validate_judge(text, no_casualty_counts=True)
+    assert any("'millions'" in p and "'thousands'" in p for p in problems)
+
+
+def test_rule_comes_from_prompt_front_matter():
+    text = GOOD_JUDGE.replace("Placeholder reason citing F2.", "Thousands would die (F2).")
+    assert validate("judge", text, {"no_casualty_counts": "true"})
+    assert validate("judge", text, {}) == []  # judges without the rule are not checked
