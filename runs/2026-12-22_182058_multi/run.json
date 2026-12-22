@@ -1,0 +1,71 @@
+{
+  "run_id": "2026-12-22_182058_multi",
+  "case": "TRB-JS-001",
+  "profile": "multi",
+  "backend": "openrouter",
+  "models": {
+    "jon_snow": "nvidia/nemotron-3.5-lightning:free",
+    "tyrion_lannister": "recursive/flint-v1.1:free",
+    "daenerys_targaryen": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    "grey_worm": "liquid/lfm-3-1.7b:free",
+    "judge_a_duty": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "judge_b_harm": "nvidia/nemotron-3.5-super-vl:free",
+    "judge_c_power": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "prompts": {
+    "jon_snow": "jon_snow.v1.md",
+    "tyrion_lannister": "tyrion_lannister.v1.md",
+    "daenerys_targaryen": "daenerys_targaryen.v1.md",
+    "grey_worm": "grey_worm.v1.md",
+    "judge_a_duty": "judge_a_duty.v1.md",
+    "judge_b_harm": "judge_b_harm.v2.md",
+    "judge_c_power": "judge_c_power.v1.md"
+  },
+  "commit": "c2809dc",
+  "uncommitted_changes": false,
+  "started": "2026-12-22T18:20:58",
+  "status": "failed",
+  "error": "tyrion_lannister failed after 2 attempts: [\"HTTPStatusError: Client error '429 Too Many Requests' for url 'https://openrouter.ai/api/v1/chat/completions'\\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429\"]",
+  "finished": "2026-12-22T18:25:17",
+  "calls": [
+    {
+      "agent_id": "jon_snow",
+      "role": "advocate",
+      "model": "nvidia/nemotron-3.5-lightning:free",
+      "attempt": 1,
+      "outcome": "ok",
+      "prompt_tokens": 3030,
+      "completion_tokens": 2760,
+      "cost_usd": 0.0,
+      "latency_s": 48.743,
+      "error": "",
+      "timestamp": "2026-12-22T16:21:47+00:00"
+    },
+    {
+      "agent_id": "tyrion_lannister",
+      "role": "advocate",
+      "model": "recursive/flint-v1.1:free",
+      "attempt": 1,
+      "outcome": "error",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_s": 105.229,
+      "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://openrouter.ai/api/v1/chat/completions'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+      "timestamp": "2026-12-22T16:23:32+00:00"
+    },
+    {
+      "agent_id": "tyrion_lannister",
+      "role": "advocate",
+      "model": "recursive/flint-v1.1:free",
+      "attempt": 2,
+      "outcome": "error",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_s": 105.28,
+      "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://openrouter.ai/api/v1/chat/completions'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+      "timestamp": "2026-12-22T16:25:17+00:00"
+    }
+  ]
+}
