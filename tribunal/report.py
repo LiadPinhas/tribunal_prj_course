@@ -116,6 +116,10 @@ def check_protocol_frame(meta: dict, arguments: list[AgentResult],
     """
     frame = render_protocol(meta, [_neutral(a) for a in arguments],
                             [_neutral(r) for r in rulings])
+    # Identifiers in `code` spans (model ids, prompt files, run id, commit) are
+    # labels, not wording: e.g. the model "liquid/lfm-3-1.7b" contains "3-1",
+    # which would otherwise look like a vote score.
+    frame = re.sub(r"`[^`\n]*`", "`id`", frame)
     problems = [
         f"protocol wording matches aggregation pattern {pat!r}"
         for pat in AGGREGATION_PATTERNS

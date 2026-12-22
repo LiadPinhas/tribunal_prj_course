@@ -58,6 +58,27 @@ def test_aggregation_added_by_the_report_is_caught(monkeypatch):
     assert any("majority" in p for p in problems)
 
 
+def test_model_ids_that_look_like_scores_are_not_flagged():
+    """Regression: the multi-model run of 2026-12-22 stopped because the model id
+    'liquid/lfm-3-1.7b' contains '3-1'. Identifiers are labels, not wording."""
+    arguments, rulings = results()
+    relabel = lambda r: AgentResult(r.prompt, "liquid/lfm-3-1.7b:free", r.text, r.attempts)
+    arguments = [relabel(a) for a in arguments]
+    rulings = [relabel(r) for r in rulings]
+    meta = META | {"run_id": "2026-01-02_101010_multi"}
+    assert check_protocol_frame(meta, arguments, rulings) == []
+
+
+def test_score_in_plain_wording_is_still_caught(monkeypatch):
+    import tribunal.report as report
+
+    original = report.render_protocol
+    monkeypatch.setattr(report, "render_protocol",
+                        lambda m, a, r: original(m, a, r) + "\nThe panel split 2 to 1.\n")
+    arguments, rulings = results()
+    assert report.check_protocol_frame(META, arguments, rulings)
+
+
 def test_missing_judge_is_caught():
     arguments, rulings = results()
     problems = check_protocol_frame(META, arguments, rulings[:2])
