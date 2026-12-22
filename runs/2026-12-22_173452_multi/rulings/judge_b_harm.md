@@ -1,0 +1,17 @@
+## Verdict
+JUSTIFIED
+
+## Main principle
+Force is justified to prevent harm to others, and the rightness of that force is judged by its likely results for everyone, counted fairly.
+
+## Reasons
+1. Based only on what Jon knew then, more mass killing was very likely and likely to come soon. Daenerys had just kept attacking King's Landing after the surrender bells and killed huge numbers of soldiers and ordinary people (F2). She still commanded Drogon, the Unsullied, and the Dothraki (F1). In her speech she said she would “liberate” other lands in the same way (F4), and she had just refused Jon’s plea for mercy to those who opposed her (F5). Tyrion had warned her she was a danger to others, including Jon’s sisters (F5). Guess: if Jon did nothing, further large-scale killing of civilians and opponents would likely begin shortly after the throne room.
+2. Jon had no realistic option short of killing that was likely to stop her. He met her alone, she was not attacking him, and there was no trial or warning (F6). She had just rejected his request for mercy (F5). Arresting or restraining her would mean overcoming Drogon and her armies, which he could not do alone (F1). Negotiating had already failed; withdrawing support or opposing her publicly would not stop an immediate continuation of her campaigns. Guess: failure or delay of any non-lethal option would cost many lives in the near term.
+3. Daenerys’s rule did not protect freedom or long-term progress. Power held in one person’s hands, backed by a dragon and used to kill after surrender, had already produced terror rather than security (F1, F2, F3, F4). Under On Liberty and Considerations on Representative Government, such concentrated, unaccountable power destroys what people need to live well over time.
+4. The killing itself risked revenge, civil war, weaker standards of conduct, martyrdom, or rule by another small group (F6, F7). But as things looked at that moment, those risks were outweighed by the likely alternative: an unaccountable ruler with overwhelming force continuing to kill after surrender and announcing more of the same (F1, F2, F4).
+
+## Strongest objection
+The strongest objection is that Jon killed Daenerys without a trial or warning while she was not attacking him (F6), and he had a competing claim to the throne (F7), so his act was an unauthorized execution by a rival that could undermine the rule of law and trigger civil war. Answer: This objection is serious, but Judge B must decide by likely results at that moment, not by hindsight. Institutions had collapsed and no court was available to try her. Requiring a process that could not exist would likely mean more massacres (F1, F2, F4). Jon’s competing claim makes his motive mixed, but his plea for mercy and Tyrion’s warning show his immediate aim was to protect others, not to seize power (F5, F7). When a ruler with overwhelming force has just slaughtered surrendering people and announced she will do it again, the general rule that protects people better is to permit force to stop her, not to insist on an impossible trial.
+
+## Doubt
+The assumption most likely to flip the verdict if wrong is that Jon could not realistically restrain, arrest, or negotiate with Daenerys in the throne room. If she was likely to stand down after King’s Landing, or if Jon had a feasible non-lethal way to stop her from ordering further attacks, then killing her would not have been justified.
