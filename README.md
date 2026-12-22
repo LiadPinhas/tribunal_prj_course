@@ -61,4 +61,4 @@ Coming in step 4. See the plan in `CLAUDE.md`.
 
 ## Status
 
-Work in progress. Step 1 of 8 (foundation) is done.
+Work in progress. Steps 1–2 of 8 are done (foundation, charge sheet spec).
