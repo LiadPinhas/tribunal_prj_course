@@ -1,0 +1,34 @@
+# Model profiles for Tribunal runs. See tribunal/config.py for the format.
+# Run one with:  py -m tribunal run --profile <name>
+#
+# The progression required by the course:
+#   1. one model for all 7 roles          -> profile "single"
+#   2. one for advocates, one for judges  -> profile "split"
+#   3. up to 7 different models           -> profile "multi"
+# Model ids for 1-3 are chosen in steps 5-7 (OpenRouter ids look like
+# "provider/model-name"; see https://openrouter.ai/models).
+
+[profiles.fake]
+backend = "fake"
+advocates = "fake/advocate"
+judges = "fake/judge"
+
+# [profiles.single]
+# backend = "openrouter"
+# default = "<model id>"
+
+# [profiles.split]
+# backend = "openrouter"
+# advocates = "<model id>"
+# judges = "<model id>"
+
+# [profiles.multi]
+# backend = "openrouter"
+# [profiles.multi.agents]
+# jon_snow = "<model id>"
+# tyrion_lannister = "<model id>"
+# daenerys_targaryen = "<model id>"
+# grey_worm = "<model id>"
+# judge_a_duty = "<model id>"
+# judge_b_harm = "<model id>"
+# judge_c_power = "<model id>"
