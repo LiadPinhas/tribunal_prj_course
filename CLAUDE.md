@@ -93,7 +93,7 @@ docs/              course material, model comparison notes
 3. The 7 agent prompts, versioned, in `prompts/`. ✓
 4. Engine with a fake model: client and logging, run order, protocol, budget,
    verification gates. ✓
-5. First real run: 1 model for all 7 roles.
+5. First real run: 1 model for all 7 roles. ✓
 6. 2 models: one for advocates, one for judges. Compare quality and cost.
 7. Up to 7 models through OpenRouter. Compare quality and cost.
 8. Read lesson slides 4, 6, 7; final clean-up; ready to merge.
@@ -111,12 +111,21 @@ docs/              course material, model comparison notes
   Each run folder holds protocol.md, budget.md, calls.jsonl, run.json,
   arguments/ and rulings/. Gates: test_client, test_formats, test_config,
   test_run, test_report (78 tests in all).
+- 2026-12-22: Step 5 done. First attempt (free Gemma 4 31B) failed on upstream
+  rate limits (429), recorded in runs/; client now backs off on 429. Second
+  attempt with free Nemotron 3 Ultra succeeded: 7/7 valid first try, 39,205
+  tokens, $0. Results and quality notes in `docs/comparison.md`.
 
 ## Decisions
 
 - 2026-12-22: Python chosen as the language.
 - 2026-12-22: Steps 1–4 use a fake model so they cost nothing; OpenRouter is
-  needed from step 5. Whether the user has an OpenRouter key is still open.
+  needed from step 5.
+- 2026-12-22: The OpenRouter account is on the free tier with no credit, so only
+  `:free` models are used. Prefer fixed version ids over `~...-latest` aliases,
+  so runs stay comparable. Free pools are shared and often rate-limited: probe a
+  model with a tiny request before a run.
+- 2026-12-22: Failed runs are committed too, as part of the honest record.
 
 - 2026-12-22: A broken answer (wrong format) or failed call gets one retry with
   the problems listed; a second failure stops the run, and run.json records it.
@@ -131,4 +140,5 @@ docs/              course material, model comparison notes
 ## Open questions
 
 - Do lesson slides 4, 6 and 7 add instructions? (Not read yet.)
-- OpenRouter key: does the user have one, or does the course provide credit?
+- Judge B (v1) used guessed numbers ("millions") against its profile. Make a
+  `judge_b_harm.v2` prompt? (See docs/comparison.md.)

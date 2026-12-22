@@ -88,4 +88,4 @@ problems listed. If it fails again, the run stops and `run.json` records why.
 
 ## Status
 
-Work in progress. Steps 1–4 of 8 are done (foundation, charge sheet spec, 7 agent prompts, engine with a fake model). Next: the first real run.
+Work in progress. Steps 1–5 of 8 are done, including the first real run with one model. Results and the model comparison: `docs/comparison.md`.
