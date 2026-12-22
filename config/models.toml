@@ -14,9 +14,11 @@ advocates = "fake/advocate"
 judges = "fake/judge"
 
 # Step 5: one free model for all 7 roles (account has no credit, so :free only).
+# google/gemma-4-31b-it:free was rate-limited upstream on 2026-12-22 (see the
+# failed run in runs/), so the profile uses NVIDIA Nemotron 3 Ultra instead.
 [profiles.single]
 backend = "openrouter"
-default = "google/gemma-4-31b-it:free"
+default = "nvidia/nemotron-3-ultra-550b-a55b:free"
 
 # [profiles.split]
 # backend = "openrouter"
