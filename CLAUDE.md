@@ -95,7 +95,7 @@ docs/              course material, model comparison notes
    verification gates. ✓
 5. First real run: 1 model for all 7 roles. ✓
 6. 2 models: one for advocates, one for judges. Compare quality and cost. ✓
-7. Up to 7 models through OpenRouter. Compare quality and cost.
+7. Up to 7 models through OpenRouter. Compare quality and cost. ✓
 8. Read lesson slides 4, 6, 7; final clean-up; ready to merge.
 
 ## Status
@@ -119,6 +119,12 @@ docs/              course material, model comparison notes
   Nemotron 3 Ultra (judges). 7/7 valid first try, 55,804 tokens (+42%), 2.7×
   slower: the smaller model spent ~5× completion tokens on hidden reasoning.
   Judge C's verdict changed; one run per stage can't separate cause from chance.
+- 2026-12-22: Step 7 done. Profile `multi`: 6 free models across 7 agents.
+  Attempt 1 failed on a false positive (model id "lfm-3-1.7b" read as a "3-1"
+  score) and lost its answers; fixed both (identifiers skipped, answers saved
+  as they arrive). Attempt 2: 7/7 valid, 61,863 tokens, 22 min, but Grey Worm
+  (1.7B model) argued the wrong side. Added a side check to the advocate gate.
+  Full write-up and summary across stages in `docs/comparison.md`. 89 tests.
 
 ## Decisions
 
@@ -130,6 +136,8 @@ docs/              course material, model comparison notes
   so runs stay comparable. Free pools are shared and often rate-limited: probe a
   model with a tiny request before a run.
 - 2026-12-22: Failed runs are committed too, as part of the honest record.
+- 2026-12-22: The advocate gate also checks the side: the Position's first
+  sentence must say "justified" (defense) or "not justified" (prosecution).
 - 2026-12-22: Change one thing per stage (step 6 changed only the advocates'
   model; Judge B's v2 prompt waits, so it is not mixed into a model change).
 
@@ -147,6 +155,8 @@ docs/              course material, model comparison notes
 
 - One run per stage can't separate a real effect from model randomness. Repeat
   runs per profile (free models allow it) before drawing conclusions?
+- Re-run `multi` now that the side check exists, so stage 3 gets a fair run
+  (the recorded one had Grey Worm on the wrong side)?
 
 - Do lesson slides 4, 6 and 7 add instructions? (Not read yet.)
 - Judge B (v1) used guessed numbers ("millions") against its profile. Make a

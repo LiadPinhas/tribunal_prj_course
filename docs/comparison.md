@@ -117,4 +117,108 @@ measure. A different verdict is not better or worse.
 
 ## Stage 3: up to seven models
 
-Not run yet.
+Six free models answered a test call on 2026-12-22; the other free models were
+rate-limited upstream (two more only accept tool-calling requests). So six
+models cover the seven agents.
+
+| Agent | Model |
+|---|---|
+| Jon Snow (defense) | `nvidia/nemotron-3.5-lightning:free` |
+| Tyrion Lannister (defense) | `recursive/flint-v1.1:free` |
+| Daenerys Targaryen (prosecution) | `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` |
+| Grey Worm (prosecution) | `liquid/lfm-3-1.7b:free` (1.7B parameters, the smallest) |
+| Judge A | `nvidia/nemotron-3-ultra-550b-a55b:free` |
+| Judge B | `nvidia/nemotron-3.5-super-vl:free` |
+| Judge C | `nvidia/nemotron-3-ultra-550b-a55b:free` (same as stages 1–2) |
+
+### Attempt 1 (failed: false positive in a gate)
+
+- Run: `runs/2026-12-22_171431_multi/`
+- All 7 agents answered on the first attempt, then the no-tally check flagged
+  the protocol: the model id `liquid/lfm-3-1.7b` contains "3-1", which matched
+  the vote-score pattern. The answers were lost, because they were only saved
+  after that check.
+- Fixes: the check skips identifiers in code spans (commit `6656ec5`); answers
+  are saved as soon as each one arrives (commit `3856f3b`). Both have regression
+  tests.
+
+### Attempt 2
+
+- Run: `runs/2026-12-22_173452_multi/` · commit `3856f3b` · prompts v1
+
+| Measure | Result |
+|---|---|
+| Format conformance | 7/7 first try |
+| Total tokens | 61,863 (28,415 prompt, 33,448 completion) |
+| Cost | $0.00 |
+| Latency, total | 1,323 s (22 min); Tyrion's model alone 857 s |
+| Fact citations | 119, none invalid |
+
+| | Judge A — Duty and Right | Judge B — Harm and Liberty | Judge C — Power and Responsibility |
+|---|---|---|---|
+| Verdict | NOT JUSTIFIED | JUSTIFIED | JUSTIFIED |
+
+**Observations**
+
+- **Grey Worm argued the wrong side.** The 1.7B model was given the
+  prosecution's profile but wrote "Jon Snow was justified in killing Daenerys",
+  and claimed Grey Worm acted "under Daenerys's orders" to protect people. It
+  also invented a number ("killing thousands"; the charge sheet says "huge
+  numbers"). So the judges read three arguments for the defense and only one
+  for the prosecution. **This run's verdicts are therefore not a fair test** of
+  the judges' models, and Judge C's return to JUSTIFIED cannot be read as
+  meaningful.
+- **The gates had a gap.** The format gate passed that answer because its
+  headings and structure were right. Fix: advocates must now argue their own
+  side in the first sentence of their Position, or they get a retry with the
+  reason (commit `78db884`). Tested against all 12 real advocate answers: it
+  flags only this one.
+- **Tyrion's model (`flint-v1.1`) was by far the slowest and most verbose**:
+  857 s and 12,787 completion tokens for a 785-word answer, mostly hidden
+  reasoning. Its answer is on-side and thorough but mechanical in style ("First
+  point: I helped raise Daenerys to power…").
+- **The small NVIDIA models did well as advocates**: Jon Snow (Lightning, 27 s)
+  and Daenerys (Nano reasoning, 30 s) were fast, on-side and grounded, with
+  shorter answers (300–331 words) than in stage 2.
+- Judge B moved to a smaller model (Super instead of Ultra) and still applied
+  its principle and kept to likelihood words (no guessed numbers).
+- Judge A wrote "killed thousands" when stating the objection: the same kind of
+  invented number as Grey Worm's.
+
+## Summary across stages
+
+| | Stage 1: one model | Stage 2: two models | Stage 3: six models |
+|---|---|---|---|
+| Run | `2026-12-22_164406_single` | `2026-12-22_170200_split` | `2026-12-22_173452_multi` |
+| Distinct models | 1 | 2 | 6 |
+| Valid on first try | 7/7 | 7/7 | 7/7 (one on the wrong side) |
+| Total tokens | 39,205 | 55,804 | 61,863 |
+| Completion tokens | 10,753 | 25,231 | 33,448 |
+| Cost (USD) | 0.00 | 0.00 | 0.00 |
+| Latency | 206 s | 560 s | 1,323 s |
+| Failed attempts before it | 1 (rate limit) | 0 | 1 (false positive) |
+| Judge A / B / C | NOT / JUST / JUST | NOT / JUST / NOT | NOT / JUST / JUST |
+
+**What changed as models were added**
+
+1. **Tokens and time went up at every stage; quality did not go up with them.**
+   More models brought smaller ones, and the smaller models used more hidden
+   reasoning tokens, not fewer. On paid models, cost would have risen roughly in
+   line with completion tokens (about 3× from stage 1 to stage 3).
+2. **The weakest model sets the floor.** One 1.7B advocate on the wrong side
+   was enough to make stage 3's verdicts an unfair test. Mixing models needs
+   checks on content (which side, invented facts), not only on format.
+3. **Reliability drops as models are added.** Each extra free model is one
+   more thing that can be rate-limited, slow (857 s) or off-task.
+4. **The judges were stable where it matters most for their principles:** Judge A
+   (duty, lawful authority) gave NOT JUSTIFIED and Judge B (harm) gave
+   JUSTIFIED in all three runs. Judge C (power and responsibility) changed twice,
+   but each stage had a single run and stage 3 had unbalanced arguments, so this
+   cannot be separated from chance.
+
+**Limits of this comparison**
+
+- One run per stage. Repeating each profile would show which differences are
+  real.
+- Free models only; costs are $0, so token counts stand in for cost.
+- Quality notes are by reading, against the measures listed at the top.

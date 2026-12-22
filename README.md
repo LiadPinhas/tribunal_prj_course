@@ -88,4 +88,4 @@ problems listed. If it fails again, the run stops and `run.json` records why.
 
 ## Status
 
-Work in progress. Steps 1–6 of 8 are done, including real runs with one model and with two. Results and the model comparison: `docs/comparison.md`.
+Work in progress. Steps 1–7 of 8 are done: real runs with one, two and six models, compared in `docs/comparison.md`. Results and the model comparison: `docs/comparison.md`.
