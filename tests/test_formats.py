@@ -74,3 +74,46 @@ def test_empty_section_is_caught():
 
 def test_windows_line_endings_are_accepted():
     assert validate_judge(GOOD_JUDGE.replace("\n", "\r\n")) == []
+
+
+# --- Side check: an advocate must argue its own side -------------------------
+
+from pathlib import Path
+
+from tribunal.formats import position_side
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+def test_position_side_reads_first_sentence():
+    assert position_side("The killing was not justified because X.") == "prosecution"
+    assert position_side("The killing was NOT justified, since X.") == "prosecution"
+    assert position_side("It was unjustified. Later: it was justified?") == "prosecution"
+    assert position_side("Jon was justified in killing her because X.") == "defense"
+    assert position_side("Jon acted. He was not justified.") is None  # first sentence only
+
+
+def test_wrong_side_is_caught_real_case():
+    """Regression: in run 2026-12-22_173452_multi, Grey Worm (prosecution) was
+    given to a 1.7B model, which argued that the killing WAS justified. It passed
+    the format gate because the side was not checked."""
+    text = (FIXTURES / "wrong_side_grey_worm.md").read_text(encoding="utf-8")
+    assert validate_advocate(text) == []  # the format alone is fine
+    assert any("wrong side" in p for p in validate_advocate(text, side="prosecution"))
+
+
+def test_right_side_passes():
+    prosecution = GOOD_ADVOCATE.replace(
+        "[FAKE OUTPUT for x] The killing was justified (placeholder position).", "The killing was not justified because X.")
+    defense = GOOD_ADVOCATE.replace(
+        "[FAKE OUTPUT for x] The killing was justified (placeholder position).", "The killing was justified because X.")
+    assert validate_advocate(prosecution, side="prosecution") == []
+    assert validate_advocate(defense, side="defense") == []
+    assert any("wrong side" in p for p in validate_advocate(defense, side="prosecution"))
+    assert any("wrong side" in p for p in validate_advocate(prosecution, side="defense"))
+
+
+def test_position_without_a_side_is_caught():
+    vague = GOOD_ADVOCATE.replace("[FAKE OUTPUT for x] The killing was justified (placeholder position).",
+                                  "This is a hard case with many factors.")
+    assert any("first sentence" in p for p in validate_advocate(vague, side="defense"))

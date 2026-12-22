@@ -25,6 +25,9 @@ JUDGE_SECTIONS = (
 VERDICTS = ("JUSTIFIED", "NOT JUSTIFIED")
 CLOSING_MAX_WORDS = 120
 
+# A Position that says the killing was NOT justified (prosecution's side).
+_AGAINST_RE = re.compile(r"\b(?:not|never|wasn['’]t|isn['’]t)\s+justified\b|\bunjustified\b",
+                         re.IGNORECASE)
 _HEADING_RE = re.compile(r"^##\s+(.+?)\s*$", re.MULTILINE)
 _ITEM_RE = re.compile(r"^\s*\d+[.)]\s+\S", re.MULTILINE)
 
@@ -64,8 +67,31 @@ def _check_headings(text: str, expected: tuple[str, ...]) -> tuple[dict[str, str
     return dict(found), problems
 
 
-def validate_advocate(text: str) -> list[str]:
+def position_side(position: str) -> str | None:
+    """Which side a Position argues, from its first sentence: 'prosecution' if it
+    says the killing was not justified, 'defense' if it says it was justified,
+    None if it says neither."""
+    first = re.split(r"(?<=[.!?])\s", position.strip(), maxsplit=1)[0]
+    if _AGAINST_RE.search(first):
+        return "prosecution"
+    if re.search(r"\bjustified\b", first, re.IGNORECASE):
+        return "defense"
+    return None
+
+
+def validate_advocate(text: str, side: str | None = None) -> list[str]:
+    """``side`` is the advocate's side ('defense' or 'prosecution'); when given,
+    the Position must argue that side."""
     body, problems = _check_headings(text, ADVOCATE_SECTIONS)
+    if side and body.get("Position"):
+        argued = position_side(body["Position"])
+        want = "JUSTIFIED" if side == "defense" else "NOT JUSTIFIED"
+        if argued is None:
+            problems.append(f"Position must say in its first sentence that the killing "
+                            f"was {want.lower()} (you are the {side})")
+        elif argued != side:
+            problems.append(f"Position argues the wrong side: you are the {side}, so "
+                            f"argue that the killing was {want.lower()}")
     if "Argument" in body and numbered_items(body["Argument"]) != 3:
         problems.append(
             f"Argument must have exactly 3 numbered points; got {numbered_items(body['Argument'])}"
@@ -96,5 +122,5 @@ def validate_judge(text: str) -> list[str]:
     return problems
 
 
-def validate(role: str, text: str) -> list[str]:
-    return validate_judge(text) if role == "judge" else validate_advocate(text)
+def validate(role: str, text: str, side: str | None = None) -> list[str]:
+    return validate_judge(text) if role == "judge" else validate_advocate(text, side)

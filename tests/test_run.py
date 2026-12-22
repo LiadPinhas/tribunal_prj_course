@@ -153,3 +153,15 @@ def test_real_run_refuses_uncommitted_changes(tmp_path, monkeypatch):
     run_dir = execute("single", out_root=tmp_path, backend=FakeBackend(), allow_dirty=True)
     meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     assert meta["uncommitted_changes"] is True
+
+
+def test_wrong_side_answer_is_retried_with_explanation():
+    from pathlib import Path
+
+    wrong = (Path(__file__).parent / "fixtures" / "wrong_side_grey_worm.md").read_text(encoding="utf-8")
+    backend = FakeBackend(scripted={"grey_worm": [wrong]})
+    client, _, _ = run_with(backend)
+    grey = [r for r in client.records if r.agent_id == "grey_worm"]
+    assert [r.outcome for r in grey] == ["invalid_format", "ok"]
+    retry = [r for r in backend.requests if r.agent_id == "grey_worm"][1]
+    assert "wrong side" in retry.user and "not justified" in retry.user

@@ -153,6 +153,8 @@ class FakeBackend:
         )
 
 
+_FAKE_PROSECUTION = {"daenerys_targaryen", "grey_worm"}
+
 _FAKE_VERDICTS = {
     "judge_a_duty": "NOT JUSTIFIED",
     "judge_b_harm": "JUSTIFIED",
@@ -172,8 +174,9 @@ def fake_answer(request: Request) -> str:
             "## Strongest objection\nPlaceholder objection and answer.\n\n"
             "## Doubt\nPlaceholder doubt.\n"
         )
+    stance = "not justified" if request.agent_id in _FAKE_PROSECUTION else "justified"
     return (
-        f"## Position\n{tag} Placeholder position.\n\n"
+        f"## Position\n{tag} The killing was {stance} (placeholder position).\n\n"
         "## Argument\n1. Placeholder point citing F1.\n2. Placeholder point citing F4.\n"
         "3. Placeholder point citing F6.\n\n"
         "## Strongest point against you\nPlaceholder point and answer.\n\n"
