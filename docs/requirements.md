@@ -44,7 +44,7 @@ with the evidence in this repository. Status: ✅ met · ⏳ in progress · ❓ 
 | Deliverable | Status | Evidence |
 |---|---|---|
 | The charge sheet, written as a specification | ✅ | `case/TRB-JS-001.md`: numbered facts, questions, evidence and process rules, output formats, acceptance criteria A1–A9 |
-| 7 versioned agent prompts | ✅ | `prompts/` (`*.v1.md`); rules and change log in `prompts/README.md` |
+| 7 versioned agent prompts | ✅ | `prompts/` (`*.v1.md`, plus `judge_b_harm.v2.md` with v1 kept); rules and change log in `prompts/README.md` |
 | A protocol reporting the 3 verdicts side by side | ✅ | `protocol.md` in each run folder |
 | The progression from one model toward several | ✅ | `config/models.toml` profiles and `docs/comparison.md` |
 
@@ -64,5 +64,4 @@ with the evidence in this repository. Status: ✅ met · ⏳ in progress · ❓ 
 
 - Read lesson slides 4, 6 and 7 for further instructions.
 - Re-run profile `multi` with the advocate side check, so stage 3 has a fair run.
-- `judge_b_harm.v2`: stop guessed numbers ("millions"), seen in stage 1.
 - Continue work on further days before the deadline (Monday 18 January 2027).

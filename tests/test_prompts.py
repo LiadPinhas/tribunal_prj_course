@@ -95,3 +95,13 @@ def test_mismatched_version_is_rejected(tmp_path):
     )
     with pytest.raises(ValueError, match="disagree"):
         load_all(tmp_path)
+
+
+def test_judge_b_v2_is_used_and_v1_is_kept():
+    """Versioning rule: a changed prompt is a new file; the old one stays, so
+    earlier runs can still be traced to the exact prompt they used."""
+    assert load("judge_b_harm").version == 2
+    assert load("judge_b_harm", version=1).version == 1
+    v2 = load("judge_b_harm")
+    assert v2.meta.get("no_casualty_counts") == "true"
+    assert "Never state a number or count of people" in v2.text

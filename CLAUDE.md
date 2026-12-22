@@ -131,6 +131,9 @@ docs/              course material, comparison.md (model progression),
 - 2026-12-22: Step 8 started. Requirements audit in `docs/requirements.md`;
   GitHub Actions runs the tests on every push (`.github/workflows/tests.yml`);
   removed placeholder files. Waiting for lesson slides 4, 6, 7.
+- 2026-12-22: `judge_b_harm.v2`: forbids any number or count of people; gate
+  enforces it via front matter `no_casualty_counts: true`. Not run yet. The same
+  habit appears in Judge A, Grey Worm and Jon Snow answers (not changed).
 
 ## Decisions
 
@@ -165,5 +168,6 @@ docs/              course material, comparison.md (model progression),
   (the recorded one had Grey Worm on the wrong side)?
 
 - Do lesson slides 4, 6 and 7 add instructions? (Not read yet.)
-- Judge B (v1) used guessed numbers ("millions") against its profile. Make a
-  `judge_b_harm.v2` prompt? (See docs/comparison.md.)
+- Apply `no_casualty_counts` to other agents too? Judge A, Grey Worm and Jon
+  Snow have also used "thousands"/"countless". Their profiles don't forbid it as
+  explicitly, but the charge sheet gives no numbers (E2: label guesses).
