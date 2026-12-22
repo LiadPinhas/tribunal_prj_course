@@ -46,12 +46,39 @@ pytest
 
 ## Run the Tribunal
 
-Coming in step 4. See the plan in `CLAUDE.md`.
+Dry run with the built-in fake model (no key, no cost):
+
+```bash
+py -m tribunal run
+```
+
+Real run, with a model profile from `config/models.toml` and your key in `.env`:
+
+```bash
+py -m tribunal run --profile single
+```
+
+A real run refuses to start if there are uncommitted changes, because the
+project rule is to commit before every agent run.
+
+Each run creates a folder in `runs/` (fake runs: `runs/_fake/`) with:
+
+| File | Contents |
+|---|---|
+| `protocol.md` | The 3 rulings side by side, then each in full, then the 4 arguments |
+| `budget.md` | Tokens and cost for each of the 7 agents, and the total |
+| `calls.jsonl` | One line per model call: model, role, tokens, cost, latency, outcome |
+| `run.json` | Profile, models, prompt versions, git commit, status, budget |
+| `arguments/`, `rulings/` | Each agent's answer as its own file |
+
+If an answer breaks the required format, the agent gets one retry with the
+problems listed. If it fails again, the run stops and `run.json` records why.
 
 ## Repository layout
 
 | Folder | Contents |
 |---|---|
+| `config/` | Model profiles: which model each agent uses |
 | `case/` | The charge sheet, written as a specification |
 | `prompts/` | The 7 versioned agent prompts |
 | `tribunal/` | The Python code |
@@ -61,4 +88,4 @@ Coming in step 4. See the plan in `CLAUDE.md`.
 
 ## Status
 
-Work in progress. Steps 1–3 of 8 are done (foundation, charge sheet spec, 7 agent prompts).
+Work in progress. Steps 1–4 of 8 are done (foundation, charge sheet spec, 7 agent prompts, engine with a fake model). Next: the first real run.

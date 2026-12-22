@@ -54,10 +54,18 @@ and returns separate, reasoned verdicts.
 ## Layout
 
 ```
+config/            model profiles (which model each agent uses)
 case/              charge sheet, written as a specification
 prompts/advocates/ 4 versioned advocate prompts
 prompts/judges/    3 versioned judge prompts
-tribunal/          Python package: client, run orchestration, protocol, budget
+tribunal/          Python package:
+  client.py          the one model client; logs every call (fake + OpenRouter)
+  formats.py         checks answers against the output formats (A1-A6)
+  config.py          loads model profiles
+  prompts.py         loads versioned prompts
+  run.py             run order and isolation (P1-P3), saves a run folder
+  report.py          protocol (no aggregation, A8) and budget (A9)
+  __main__.py        command line
 runs/              saved outputs of each run (protocol, budget, call log)
 tests/             verification gates (pytest)
 docs/              course material, model comparison notes
@@ -68,7 +76,12 @@ docs/              course material, model comparison notes
 - Language: Python (3.14 installed, run with `py` on this machine).
 - Setup: `py -m venv .venv`, then `.venv\Scripts\activate`, then
   `pip install -r requirements.txt`.
-- Tests: `pytest`.
+- Tests: `pytest`. All must pass before a commit.
+- Dry run (fake model, free): `py -m tribunal run`. Output goes to
+  `runs/_fake/` (git-ignored).
+- Real run: `py -m tribunal run --profile <name>` with a profile from
+  `config/models.toml`. It refuses to start with uncommitted changes. Commit the
+  run folder in `runs/` afterwards.
 - Models: through OpenRouter (one API key, many models). The provider is a single
   setting in the client, so it can change without a rewrite. Until step 5 a fake
   model is used, so no key and no cost are needed.
@@ -79,7 +92,7 @@ docs/              course material, model comparison notes
 2. Charge sheet as a specification in `case/TRB-JS-001.md`. ✓
 3. The 7 agent prompts, versioned, in `prompts/`. ✓
 4. Engine with a fake model: client and logging, run order, protocol, budget,
-   verification gates.
+   verification gates. ✓
 5. First real run: 1 model for all 7 roles.
 6. 2 models: one for advocates, one for judges. Compare quality and cost.
 7. Up to 7 models through OpenRouter. Compare quality and cost.
@@ -94,12 +107,26 @@ docs/              course material, model comparison notes
 - 2026-12-22: Step 3 done. 7 prompts (v1) in `prompts/`, loader in
   `tribunal/prompts.py`, versioning rules in `prompts/README.md`.
   Gate: `tests/test_prompts.py`.
+- 2026-12-22: Step 4 done. Engine runs end to end with the fake model.
+  Each run folder holds protocol.md, budget.md, calls.jsonl, run.json,
+  arguments/ and rulings/. Gates: test_client, test_formats, test_config,
+  test_run, test_report (78 tests in all).
 
 ## Decisions
 
 - 2026-12-22: Python chosen as the language.
 - 2026-12-22: Steps 1–4 use a fake model so they cost nothing; OpenRouter is
   needed from step 5. Whether the user has an OpenRouter key is still open.
+
+- 2026-12-22: A broken answer (wrong format) or failed call gets one retry with
+  the problems listed; a second failure stops the run, and run.json records it.
+  Retries count in the budget.
+- 2026-12-22: Real runs refuse to start with uncommitted changes (project rule:
+  commit before every agent run). `--allow-dirty` overrides, and run.json
+  records that it was used.
+- 2026-12-22: The no-aggregation check (A8) blanks out the agents' own words and
+  checks only the protocol's wording, so a judge may still discuss e.g. "the
+  tyranny of the majority".
 
 ## Open questions
 

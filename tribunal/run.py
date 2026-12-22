@@ -1,0 +1,180 @@
+"""Run the Tribunal: 4 advocates, then 3 judges, then the protocol and budget.
+
+Order and isolation follow the charge sheet (section 6):
+- P1: each advocate runs separately and receives only the charge sheet.
+- P2: each judge runs separately and receives the charge sheet and the four
+  arguments (the judge output format is in the judge's own prompt).
+- P3: no judge ever sees another judge's ruling. Checked before every judge call.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+from dataclasses import asdict
+from datetime import datetime
+from pathlib import Path
+
+from tribunal.client import Backend, FakeBackend, ModelClient, OpenRouterBackend, Request
+from tribunal.config import Profile, load_profile
+from tribunal.formats import validate
+from tribunal.prompts import ADVOCATE_IDS, JUDGE_IDS, load
+from tribunal.report import (
+    AgentResult,
+    budget_rows,
+    check_protocol_frame,
+    render_budget,
+    render_protocol,
+)
+
+ROOT = Path(__file__).resolve().parent.parent
+CASE_PATH = ROOT / "case" / "TRB-JS-001.md"
+MAX_ATTEMPTS = 2  # one retry when an answer breaks the format or the call fails
+
+
+class RunFailed(RuntimeError):
+    pass
+
+
+def advocate_input(charge_sheet: str) -> str:
+    return (
+        "Here is the charge sheet for case TRB-JS-001. Present your argument, "
+        "following your output format exactly.\n\n" + charge_sheet
+    )
+
+
+def judge_input(charge_sheet: str, arguments: list[AgentResult]) -> str:
+    parts = [
+        "Here is the charge sheet for case TRB-JS-001, followed by the four advocate "
+        "arguments. Give your ruling, following your output format exactly.",
+        "",
+        "# Charge sheet",
+        "",
+        charge_sheet.strip(),
+        "",
+        "# Advocate arguments",
+    ]
+    for a in arguments:
+        side = a.prompt.meta.get("side", "")
+        demoted = "\n".join(("##" + line) if line.startswith("#") else line
+                            for line in a.text.strip().splitlines())
+        parts += ["", f"## {a.prompt.name} ({side})", "", demoted]
+    return "\n".join(parts) + "\n"
+
+
+def _retry_note(problems: list[str]) -> str:
+    listed = "\n".join(f"- {p}" for p in problems)
+    return (
+        "\n\nYour previous answer did not follow the output format:\n"
+        f"{listed}\nAnswer again, following the output format exactly."
+    )
+
+
+def _call_agent(client: ModelClient, agent_id: str, model: str, user: str) -> AgentResult:
+    prompt = load(agent_id)
+    message = user
+    last_problems: list[str] = []
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        request = Request(agent_id=agent_id, role=prompt.role, model=model,
+                          system=prompt.text, user=message)
+        completion, record = client.call(request, attempt=attempt)
+        if completion is None:
+            last_problems = [record.error]
+            continue
+        problems = validate(prompt.role, completion.text)
+        if not problems:
+            return AgentResult(prompt, model, completion.text.strip(), attempt)
+        client.mark(record, "invalid_format", "; ".join(problems))
+        last_problems = problems
+        message = user + _retry_note(problems)
+    raise RunFailed(f"{agent_id} failed after {MAX_ATTEMPTS} attempts: {last_problems}")
+
+
+def run_tribunal(profile: Profile, client: ModelClient,
+                 charge_sheet: str) -> tuple[list[AgentResult], list[AgentResult]]:
+    arguments = [
+        _call_agent(client, agent_id, profile.models[agent_id], advocate_input(charge_sheet))
+        for agent_id in ADVOCATE_IDS
+    ]
+    rulings: list[AgentResult] = []
+    for judge_id in JUDGE_IDS:
+        user = judge_input(charge_sheet, arguments)
+        for earlier in rulings:  # P3: never show a judge another judge's ruling
+            if earlier.text in user:
+                raise RunFailed(f"{judge_id} would see {earlier.prompt.id}'s ruling")
+        rulings.append(_call_agent(client, judge_id, profile.models[judge_id], user))
+    return arguments, rulings
+
+
+def git_state(root: Path = ROOT) -> tuple[str, bool]:
+    """(commit hash, has uncommitted changes)."""
+    try:
+        commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=root,
+                                capture_output=True, text=True, check=True).stdout.strip()
+        dirty = bool(subprocess.run(["git", "status", "--porcelain"], cwd=root,
+                                    capture_output=True, text=True, check=True).stdout.strip())
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown", True
+    return commit, dirty
+
+
+def make_backend(profile: Profile) -> Backend:
+    return FakeBackend() if profile.backend == "fake" else OpenRouterBackend()
+
+
+def execute(profile_name: str, out_root: Path | None = None, allow_dirty: bool = False,
+            backend: Backend | None = None, root: Path = ROOT) -> Path:
+    """Run the Tribunal end to end and save everything. Returns the run folder."""
+    profile = load_profile(profile_name)
+    commit, dirty = git_state(root)
+    if profile.backend != "fake" and dirty and not allow_dirty:
+        raise RunFailed(
+            "Uncommitted changes. The project rule is to commit before every agent run. "
+            "Commit first (or pass --allow-dirty, which is recorded in run.json)."
+        )
+    if out_root is None:
+        out_root = root / "runs" / ("_fake" if profile.backend == "fake" else "")
+    run_id = f"{datetime.now():%Y-%m-%d_%H%M%S}_{profile.name}"
+    run_dir = out_root / run_id
+    run_dir.mkdir(parents=True)
+
+    client = ModelClient(backend or make_backend(profile), log_path=run_dir / "calls.jsonl")
+    meta = {
+        "run_id": run_id,
+        "case": "TRB-JS-001",
+        "profile": profile.name,
+        "backend": profile.backend,
+        "models": profile.models,
+        "prompts": {i: load(i).path.name for i in ADVOCATE_IDS + JUDGE_IDS},
+        "commit": commit,
+        "uncommitted_changes": dirty,
+        "started": datetime.now().isoformat(timespec="seconds"),
+    }
+    try:
+        arguments, rulings = run_tribunal(profile, client, CASE_PATH.read_text(encoding="utf-8"))
+        problems = check_protocol_frame(meta, arguments, rulings)
+        if problems:
+            raise RunFailed("; ".join(problems))
+    except RunFailed as exc:
+        meta |= {"status": "failed", "error": str(exc)}
+        _write_json(run_dir / "run.json", meta, client)
+        raise
+
+    for result in arguments + rulings:
+        sub = "arguments" if result.prompt.role == "advocate" else "rulings"
+        (run_dir / sub).mkdir(exist_ok=True)
+        (run_dir / sub / f"{result.prompt.id}.md").write_text(result.text + "\n", encoding="utf-8")
+    rows = budget_rows(client.records, arguments + rulings)
+    (run_dir / "protocol.md").write_text(render_protocol(meta, arguments, rulings), encoding="utf-8")
+    (run_dir / "budget.md").write_text(render_budget(meta, rows), encoding="utf-8")
+    meta |= {"status": "ok", "budget": rows,
+             "total_cost_usd": round(sum(r["cost_usd"] for r in rows), 6),
+             "total_tokens": sum(r["total_tokens"] for r in rows)}
+    _write_json(run_dir / "run.json", meta, client)
+    return run_dir
+
+
+def _write_json(path: Path, meta: dict, client: ModelClient) -> None:
+    meta = meta | {"finished": datetime.now().isoformat(timespec="seconds"),
+                   "calls": [asdict(r) for r in client.records]}
+    path.write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Tribunal: dry runs with the fake model are not part of the record
+runs/_fake/
