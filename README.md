@@ -1,5 +1,7 @@
 # Tribunal: Case TRB-JS-001
 
+![tests](https://github.com/LiadPinhas/tribunal_prj_course/actions/workflows/tests.yml/badge.svg)
+
 An app that puts a hard decision from a well-known story before 7 AI agents and
 returns separate, reasoned verdicts.
 
@@ -84,7 +86,7 @@ problems listed. If it fails again, the run stops and `run.json` records why.
 | `tribunal/` | The Python code |
 | `runs/` | Saved results of each run |
 | `tests/` | Verification gates |
-| `docs/` | Course material and model comparison notes |
+| `docs/` | Course material, the model comparison (`comparison.md`) and a requirements checklist (`requirements.md`) |
 
 ## Status
 

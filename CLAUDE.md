@@ -67,8 +67,10 @@ tribunal/          Python package:
   report.py          protocol (no aggregation, A8) and budget (A9)
   __main__.py        command line
 runs/              saved outputs of each run (protocol, budget, call log)
-tests/             verification gates (pytest)
-docs/              course material, model comparison notes
+tests/             verification gates (pytest); run on every push by
+                   .github/workflows/tests.yml
+docs/              course material, comparison.md (model progression),
+                   requirements.md (each requirement and its evidence)
 ```
 
 ## How to work here
@@ -96,7 +98,8 @@ docs/              course material, model comparison notes
 5. First real run: 1 model for all 7 roles. ✓
 6. 2 models: one for advocates, one for judges. Compare quality and cost. ✓
 7. Up to 7 models through OpenRouter. Compare quality and cost. ✓
-8. Read lesson slides 4, 6, 7; final clean-up; ready to merge.
+8. Read lesson slides 4, 6, 7; final clean-up; ready to merge. (in progress:
+   clean-up done, slides not yet provided)
 
 ## Status
 
@@ -125,6 +128,9 @@ docs/              course material, model comparison notes
   as they arrive). Attempt 2: 7/7 valid, 61,863 tokens, 22 min, but Grey Worm
   (1.7B model) argued the wrong side. Added a side check to the advocate gate.
   Full write-up and summary across stages in `docs/comparison.md`. 89 tests.
+- 2026-12-22: Step 8 started. Requirements audit in `docs/requirements.md`;
+  GitHub Actions runs the tests on every push (`.github/workflows/tests.yml`);
+  removed placeholder files. Waiting for lesson slides 4, 6, 7.
 
 ## Decisions
 
