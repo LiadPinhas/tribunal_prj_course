@@ -128,6 +128,17 @@ def test_failed_run_is_recorded(tmp_path):
     assert not (run_dir / "protocol.md").exists()
 
 
+def test_failed_run_keeps_the_answers_it_got(tmp_path):
+    """Regression: a run that fails late must not lose the answers already given."""
+    backend = FakeBackend(scripted={"judge_c_power": ["bad", "bad"]})
+    with pytest.raises(RunFailed, match="judge_c_power"):
+        execute("fake", out_root=tmp_path, backend=backend)
+    (run_dir,) = tmp_path.iterdir()
+    assert sorted(p.stem for p in (run_dir / "arguments").iterdir()) == sorted(ADVOCATE_IDS)
+    assert sorted(p.stem for p in (run_dir / "rulings").iterdir()) == ["judge_a_duty", "judge_b_harm"]
+    assert not (run_dir / "protocol.md").exists()
+
+
 def test_real_run_refuses_uncommitted_changes(tmp_path, monkeypatch):
     import tribunal.run as run_module
     from tribunal.config import Profile

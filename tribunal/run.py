@@ -14,6 +14,7 @@ import subprocess
 from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
+from typing import Callable
 
 from tribunal.client import Backend, FakeBackend, ModelClient, OpenRouterBackend, Request
 from tribunal.config import Profile, load_profile
@@ -90,10 +91,19 @@ def _call_agent(client: ModelClient, agent_id: str, model: str, user: str) -> Ag
     raise RunFailed(f"{agent_id} failed after {MAX_ATTEMPTS} attempts: {last_problems}")
 
 
-def run_tribunal(profile: Profile, client: ModelClient,
-                 charge_sheet: str) -> tuple[list[AgentResult], list[AgentResult]]:
+def run_tribunal(profile: Profile, client: ModelClient, charge_sheet: str,
+                 on_result: Callable[[AgentResult], None] | None = None,
+                 ) -> tuple[list[AgentResult], list[AgentResult]]:
+    """Run all 7 agents. ``on_result`` is called with each answer as soon as it
+    passes the format check, so a run that fails later still keeps it."""
+    def done(result: AgentResult) -> AgentResult:
+        if on_result is not None:
+            on_result(result)
+        return result
+
     arguments = [
-        _call_agent(client, agent_id, profile.models[agent_id], advocate_input(charge_sheet))
+        done(_call_agent(client, agent_id, profile.models[agent_id],
+                         advocate_input(charge_sheet)))
         for agent_id in ADVOCATE_IDS
     ]
     rulings: list[AgentResult] = []
@@ -102,7 +112,7 @@ def run_tribunal(profile: Profile, client: ModelClient,
         for earlier in rulings:  # P3: never show a judge another judge's ruling
             if earlier.text in user:
                 raise RunFailed(f"{judge_id} would see {earlier.prompt.id}'s ruling")
-        rulings.append(_call_agent(client, judge_id, profile.models[judge_id], user))
+        rulings.append(done(_call_agent(client, judge_id, profile.models[judge_id], user)))
     return arguments, rulings
 
 
@@ -150,8 +160,14 @@ def execute(profile_name: str, out_root: Path | None = None, allow_dirty: bool =
         "uncommitted_changes": dirty,
         "started": datetime.now().isoformat(timespec="seconds"),
     }
+    def save(result: AgentResult) -> None:
+        sub = "arguments" if result.prompt.role == "advocate" else "rulings"
+        (run_dir / sub).mkdir(exist_ok=True)
+        (run_dir / sub / f"{result.prompt.id}.md").write_text(result.text + "\n", encoding="utf-8")
+
     try:
-        arguments, rulings = run_tribunal(profile, client, CASE_PATH.read_text(encoding="utf-8"))
+        arguments, rulings = run_tribunal(profile, client,
+                                          CASE_PATH.read_text(encoding="utf-8"), on_result=save)
         problems = check_protocol_frame(meta, arguments, rulings)
         if problems:
             raise RunFailed("; ".join(problems))
@@ -160,10 +176,6 @@ def execute(profile_name: str, out_root: Path | None = None, allow_dirty: bool =
         _write_json(run_dir / "run.json", meta, client)
         raise
 
-    for result in arguments + rulings:
-        sub = "arguments" if result.prompt.role == "advocate" else "rulings"
-        (run_dir / sub).mkdir(exist_ok=True)
-        (run_dir / sub / f"{result.prompt.id}.md").write_text(result.text + "\n", encoding="utf-8")
     rows = budget_rows(client.records, arguments + rulings)
     (run_dir / "protocol.md").write_text(render_protocol(meta, arguments, rulings), encoding="utf-8")
     (run_dir / "budget.md").write_text(render_budget(meta, rows), encoding="utf-8")
