@@ -20,10 +20,13 @@ judges = "fake/judge"
 backend = "openrouter"
 default = "nvidia/nemotron-3-ultra-550b-a55b:free"
 
-# [profiles.split]
-# backend = "openrouter"
-# advocates = "<model id>"
-# judges = "<model id>"
+# Step 6: one model for the advocates, another for the judges. Only the
+# advocates' model changes from step 5, so differences trace back to it.
+# Advocates: a smaller NVIDIA model. Judges: same as "single".
+[profiles.split]
+backend = "openrouter"
+advocates = "nvidia/nemotron-3.5-super-vl:free"
+judges = "nvidia/nemotron-3-ultra-550b-a55b:free"
 
 # [profiles.multi]
 # backend = "openrouter"
