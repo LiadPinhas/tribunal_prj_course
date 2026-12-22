@@ -13,9 +13,10 @@ backend = "fake"
 advocates = "fake/advocate"
 judges = "fake/judge"
 
-# [profiles.single]
-# backend = "openrouter"
-# default = "<model id>"
+# Step 5: one free model for all 7 roles (account has no credit, so :free only).
+[profiles.single]
+backend = "openrouter"
+default = "google/gemma-4-31b-it:free"
 
 # [profiles.split]
 # backend = "openrouter"
