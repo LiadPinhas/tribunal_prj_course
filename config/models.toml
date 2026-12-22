@@ -28,13 +28,16 @@ backend = "openrouter"
 advocates = "nvidia/nemotron-3.5-super-vl:free"
 judges = "nvidia/nemotron-3-ultra-550b-a55b:free"
 
-# [profiles.multi]
-# backend = "openrouter"
-# [profiles.multi.agents]
-# jon_snow = "<model id>"
-# tyrion_lannister = "<model id>"
-# daenerys_targaryen = "<model id>"
-# grey_worm = "<model id>"
-# judge_a_duty = "<model id>"
-# judge_b_harm = "<model id>"
-# judge_c_power = "<model id>"
+# Step 7: different models per agent. On 2026-12-22 six free models answered
+# a test call (the rest were rate-limited upstream), so 6 models cover 7 agents;
+# Judge C keeps the model it had in steps 5-6.
+[profiles.multi]
+backend = "openrouter"
+[profiles.multi.agents]
+jon_snow = "nvidia/nemotron-3.5-lightning:free"
+tyrion_lannister = "recursive/flint-v1.1:free"
+daenerys_targaryen = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
+grey_worm = "liquid/lfm-3-1.7b:free"
+judge_a_duty = "nvidia/nemotron-3-ultra-550b-a55b:free"
+judge_b_harm = "nvidia/nemotron-3.5-super-vl:free"
+judge_c_power = "nvidia/nemotron-3-ultra-550b-a55b:free"
