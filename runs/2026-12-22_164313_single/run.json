@@ -1,0 +1,58 @@
+{
+  "run_id": "2026-12-22_164313_single",
+  "case": "TRB-JS-001",
+  "profile": "single",
+  "backend": "openrouter",
+  "models": {
+    "jon_snow": "google/gemma-4-31b-it:free",
+    "tyrion_lannister": "google/gemma-4-31b-it:free",
+    "daenerys_targaryen": "google/gemma-4-31b-it:free",
+    "grey_worm": "google/gemma-4-31b-it:free",
+    "judge_a_duty": "google/gemma-4-31b-it:free",
+    "judge_b_harm": "google/gemma-4-31b-it:free",
+    "judge_c_power": "google/gemma-4-31b-it:free"
+  },
+  "prompts": {
+    "jon_snow": "jon_snow.v1.md",
+    "tyrion_lannister": "tyrion_lannister.v1.md",
+    "daenerys_targaryen": "daenerys_targaryen.v1.md",
+    "grey_worm": "grey_worm.v1.md",
+    "judge_a_duty": "judge_a_duty.v1.md",
+    "judge_b_harm": "judge_b_harm.v1.md",
+    "judge_c_power": "judge_c_power.v1.md"
+  },
+  "commit": "77679a8",
+  "uncommitted_changes": false,
+  "started": "2026-12-22T16:43:13",
+  "status": "failed",
+  "error": "jon_snow failed after 2 attempts: [\"HTTPStatusError: Client error '429 Too Many Requests' for url 'https://openrouter.ai/api/v1/chat/completions'\\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429\"]",
+  "finished": "2026-12-22T16:43:14",
+  "calls": [
+    {
+      "agent_id": "jon_snow",
+      "role": "advocate",
+      "model": "google/gemma-4-31b-it:free",
+      "attempt": 1,
+      "outcome": "error",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_s": 0.225,
+      "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://openrouter.ai/api/v1/chat/completions'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+      "timestamp": "2026-12-22T14:43:14+00:00"
+    },
+    {
+      "agent_id": "jon_snow",
+      "role": "advocate",
+      "model": "google/gemma-4-31b-it:free",
+      "attempt": 2,
+      "outcome": "error",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_s": 0.239,
+      "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://openrouter.ai/api/v1/chat/completions'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+      "timestamp": "2026-12-22T14:43:14+00:00"
+    }
+  ]
+}
