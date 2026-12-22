@@ -1,0 +1,123 @@
+{
+  "run_id": "2026-12-22_171431_multi",
+  "case": "TRB-JS-001",
+  "profile": "multi",
+  "backend": "openrouter",
+  "models": {
+    "jon_snow": "nvidia/nemotron-3.5-lightning:free",
+    "tyrion_lannister": "recursive/flint-v1.1:free",
+    "daenerys_targaryen": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    "grey_worm": "liquid/lfm-3-1.7b:free",
+    "judge_a_duty": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "judge_b_harm": "nvidia/nemotron-3.5-super-vl:free",
+    "judge_c_power": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "prompts": {
+    "jon_snow": "jon_snow.v1.md",
+    "tyrion_lannister": "tyrion_lannister.v1.md",
+    "daenerys_targaryen": "daenerys_targaryen.v1.md",
+    "grey_worm": "grey_worm.v1.md",
+    "judge_a_duty": "judge_a_duty.v1.md",
+    "judge_b_harm": "judge_b_harm.v1.md",
+    "judge_c_power": "judge_c_power.v1.md"
+  },
+  "commit": "cb89c59",
+  "uncommitted_changes": false,
+  "started": "2026-12-22T17:14:31",
+  "status": "failed",
+  "error": "protocol wording matches aggregation pattern '\\\\b[0-3]\\\\s*(?:-|–|to)\\\\s*[0-3]\\\\b'",
+  "finished": "2026-12-22T17:33:20",
+  "calls": [
+    {
+      "agent_id": "jon_snow",
+      "role": "advocate",
+      "model": "nvidia/nemotron-3.5-lightning:free",
+      "attempt": 1,
+      "outcome": "ok",
+      "prompt_tokens": 3030,
+      "completion_tokens": 2205,
+      "cost_usd": 0.0,
+      "latency_s": 28.246,
+      "error": "",
+      "timestamp": "2026-12-22T15:14:59+00:00"
+    },
+    {
+      "agent_id": "tyrion_lannister",
+      "role": "advocate",
+      "model": "recursive/flint-v1.1:free",
+      "attempt": 1,
+      "outcome": "ok",
+      "prompt_tokens": 2884,
+      "completion_tokens": 14701,
+      "cost_usd": 0.0,
+      "latency_s": 828.596,
+      "error": "",
+      "timestamp": "2026-12-22T15:28:48+00:00"
+    },
+    {
+      "agent_id": "daenerys_targaryen",
+      "role": "advocate",
+      "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "attempt": 1,
+      "outcome": "ok",
+      "prompt_tokens": 3039,
+      "completion_tokens": 3377,
+      "cost_usd": 0.0,
+      "latency_s": 44.754,
+      "error": "",
+      "timestamp": "2026-12-22T15:29:32+00:00"
+    },
+    {
+      "agent_id": "grey_worm",
+      "role": "advocate",
+      "model": "liquid/lfm-3-1.7b:free",
+      "attempt": 1,
+      "outcome": "ok",
+      "prompt_tokens": 2965,
+      "completion_tokens": 5837,
+      "cost_usd": 0.0,
+      "latency_s": 26.482,
+      "error": "",
+      "timestamp": "2026-12-22T15:29:59+00:00"
+    },
+    {
+      "agent_id": "judge_a_duty",
+      "role": "judge",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "attempt": 1,
+      "outcome": "ok",
+      "prompt_tokens": 5783,
+      "completion_tokens": 1449,
+      "cost_usd": 0.0,
+      "latency_s": 46.767,
+      "error": "",
+      "timestamp": "2026-12-22T15:30:46+00:00"
+    },
+    {
+      "agent_id": "judge_b_harm",
+      "role": "judge",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "attempt": 1,
+      "outcome": "ok",
+      "prompt_tokens": 5798,
+      "completion_tokens": 5192,
+      "cost_usd": 0.0,
+      "latency_s": 95.595,
+      "error": "",
+      "timestamp": "2026-12-22T15:32:21+00:00"
+    },
+    {
+      "agent_id": "judge_c_power",
+      "role": "judge",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "attempt": 1,
+      "outcome": "ok",
+      "prompt_tokens": 5801,
+      "completion_tokens": 2501,
+      "cost_usd": 0.0,
+      "latency_s": 58.781,
+      "error": "",
+      "timestamp": "2026-12-22T15:33:20+00:00"
+    }
+  ]
+}
