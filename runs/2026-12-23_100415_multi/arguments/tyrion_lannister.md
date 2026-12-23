@@ -1,0 +1,18 @@
+## Position
+The killing was justified, because Jon had reasonable grounds, based on what he could know at the time, to believe Daenerys would keep and expand mass killing when every other restraint had failed; I helped raise Daenerys to power, betrayed Varys, and misjudged her many times, so I badly need to make up for my own failures.
+
+## Argument
+1. Daenerys's power and declared intention at the moment were toward continued mass action: F1 she commanded Drogon, the Unsullied, and the Dothraki, and Drogon's unmatched power meant the remaining forces could not be easily controlled by Jon; F2 the defenses had collapsed and bells rang surrender, but she kept attacking the city with Drogon and killed huge numbers of soldiers and ordinary people; F4 after the battle she called the conquest a liberation and said she planned to free other lands beyond King's Landing in the same way. So what she could do, what she had said she would do, and what she had just done all point to more killing, not a pause.
+
+2. The available restraints failed: F5 Tyrion warned Jon she was a danger to others including Jon's sisters; Jon then asked her to spare Tyrion and show mercy to people who opposed her, and as Jon understood, she refused. F1 and F3 show the remaining forces and Drogon were hers and that Jon saw the city destroyed and Grey Worm execute surrendered Lannister soldiers. F6 shows Jon met her alone in the throne room, with no trial and no warning, so he had no lawful process to check her will. F8 shows her earlier deeds and losses do not by themselves settle her later intent.
+
+3. Guess: had Jon done nothing, Daenerys would likely have moved from King's Landing toward freeing other lands, and more soldiers and ordinary people would die; the facts are F1, F2, F4. By contrast, killing her removed the immediate danger she posed, but the harm the killing itself created or risked was fear, retaliation, and a contested succession; the facts are F7 and F5. I do not claim this prediction is proof.
+
+## Strongest point against you
+Fairly: The strongest point against me is that Jon had no right to kill without a public process: F6 says Daenerys was not attacking him when he stabbed her, had no trial and no warning, and F7 shows Jon had his own claim to the throne and had said he did not want to use it, so the killing looks like a private act that could ignite fear, retaliation, and civil war. Answer: I accept that F6 makes the absence of trial a serious difficulty. But the case must be judged by what Jon could reasonably know at the time: F2 and F3 show the city had been destroyed and people killed, F5 shows she refused mercy and posed danger to Jon's family and others, and F1 and F4 show she still commanded Drogon, the Unsullied, and the Dothraki and intended to free other lands; so the nonlethal options available to him had failed. I am not claiming certainty.
+
+## Doubt
+What Jon would have done if Daenerys had been alone in the throne room and not attacking him; F6 says she was not attacking him when he stabbed her, but it does not show whether she would have stopped or continued.
+
+## Closing
+I helped raise Daenerys, betrayed Varys, and misjudged her many times; I will not pretend otherwise. The facts I rely on are F1, F2, F4, F5, F6: she commanded Drogon, the Unsullied, and the Dothraki; after the bells she kept killing; she refused mercy; she said she would free other lands; and Jon had no trial or warning. I judge by what Jon could reasonably know, not by hindsight. A prediction is not proof. The strongest version of my case is that every nonlethal option available to him had failed, and doing nothing would have allowed a foreseeable continuation of mass killing. I leave the verdict to the judges.
