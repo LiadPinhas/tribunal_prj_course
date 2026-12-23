@@ -112,3 +112,56 @@ def test_openrouter_does_not_retry_other_errors(monkeypatch):
     with pytest.raises(httpx.HTTPStatusError, match="401"):
         backend.complete(REQ)
     assert waits == []
+
+
+# The 429 OpenRouter returned on 2026-12-22 when the free tier's daily cap ran out.
+DAILY_CAP_BODY = {"error": {
+    "message": "Rate limit exceeded: free-models-per-day. Add 10 credits to unlock "
+               "1000 free model requests per day",
+    "code": 429,
+    "metadata": {"headers": {"X-RateLimit-Limit": "50", "X-RateLimit-Remaining": "0",
+                             "X-RateLimit-Reset": "1797984000000"},
+                 "limit_source": "openrouter_free_tier_daily"},
+}}
+
+
+def test_daily_cap_stops_at_once_without_waiting(monkeypatch):
+    """Regression: on 2026-12-22 the client waited and retried against the daily
+    cap, spending requests that could not succeed."""
+    import httpx
+
+    from tribunal.client import DailyLimitReached
+
+    calls = []
+
+    def fake_post(url, headers, json, timeout):
+        calls.append(1)
+        return httpx.Response(429, request=httpx.Request("POST", url), json=DAILY_CAP_BODY)
+
+    monkeypatch.setattr(httpx, "post", fake_post)
+    waits = []
+    backend = OpenRouterBackend(api_key="k", sleep=waits.append)
+    with pytest.raises(DailyLimitReached, match="Resets at 2026-12-23 00:00 UTC"):
+        backend.complete(REQ)
+    assert calls == [1] and waits == []  # one request, no waiting
+
+
+def test_busy_model_429_still_waits(monkeypatch):
+    """A 429 from a busy model (not the daily cap) keeps the wait-and-retry."""
+    remaining = _responses(monkeypatch, [429, 200])
+    waits = []
+    backend = OpenRouterBackend(api_key="k", rate_limit_waits_s=(1, 2), sleep=waits.append)
+    assert backend.complete(REQ).text == "ok"
+    assert waits == [1] and remaining == []
+
+
+def test_client_logs_fatal_error_then_reraises(tmp_path):
+    from tribunal.client import DailyLimitReached
+
+    log = tmp_path / "calls.jsonl"
+    backend = FakeBackend(scripted={"jon_snow": [DailyLimitReached("cap")]})
+    client = ModelClient(backend, log_path=log)
+    with pytest.raises(DailyLimitReached):
+        client.call(REQ)
+    entry = json.loads(log.read_text(encoding="utf-8"))
+    assert entry["outcome"] == "error" and "DailyLimitReached" in entry["error"]

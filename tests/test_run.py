@@ -165,3 +165,17 @@ def test_wrong_side_answer_is_retried_with_explanation():
     assert [r.outcome for r in grey] == ["invalid_format", "ok"]
     retry = [r for r in backend.requests if r.agent_id == "grey_worm"][1]
     assert "wrong side" in retry.user and "not justified" in retry.user
+
+
+def test_daily_cap_stops_the_run_without_a_second_attempt(tmp_path):
+    from tribunal.client import DailyLimitReached
+
+    backend = FakeBackend(scripted={"tyrion_lannister": [DailyLimitReached("cap reached")]})
+    with pytest.raises(RunFailed, match="tyrion_lannister: cap reached"):
+        execute("fake", out_root=tmp_path, backend=backend)
+    (run_dir,) = tmp_path.iterdir()
+    meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+    tyrion = [c for c in meta["calls"] if c["agent_id"] == "tyrion_lannister"]
+    assert len(tyrion) == 1  # no retry
+    assert meta["status"] == "failed"
+    assert [r.agent_id for r in backend.requests] == ["jon_snow", "tyrion_lannister"]

@@ -54,6 +54,15 @@ class CallRecord:
     )
 
 
+class FatalBackendError(RuntimeError):
+    """A failure that retrying cannot fix (e.g. the account's daily request cap).
+    The client logs the call, then re-raises it so the run stops at once."""
+
+
+class DailyLimitReached(FatalBackendError):
+    pass
+
+
 class Backend(Protocol):
     name: str
 
@@ -81,6 +90,8 @@ class ModelClient:
                 error=f"{type(exc).__name__}: {exc}",
             )
             self._log(record)
+            if isinstance(exc, FatalBackendError):
+                raise
             return None, record
         record = CallRecord(
             agent_id=request.agent_id,
@@ -227,7 +238,12 @@ class OpenRouterBackend:
                 },
                 timeout=self.timeout_s,
             )
-            if response.status_code != 429 or wait is None:
+            if response.status_code != 429:
+                break
+            daily = _daily_limit_message(response)
+            if daily:
+                raise DailyLimitReached(daily)
+            if wait is None:
                 break
             self.sleep(wait)
         response.raise_for_status()
@@ -241,3 +257,24 @@ class OpenRouterBackend:
             completion_tokens=int(usage.get("completion_tokens", 0)),
             cost_usd=float(usage.get("cost", 0.0) or 0.0),
         )
+
+
+def _daily_limit_message(response) -> str | None:
+    """If a 429 is the account's daily free-model cap (not a busy model), a
+    message saying so and when it resets; otherwise None. Waiting minutes and
+    retrying cannot help with the daily cap, and each retry is one more request."""
+    try:
+        error = response.json().get("error", {})
+    except ValueError:
+        return None
+    meta = error.get("metadata") or {}
+    text = str(error.get("message", ""))
+    if meta.get("limit_source") != "openrouter_free_tier_daily" and "per-day" not in text:
+        return None
+    reset = (meta.get("headers") or {}).get("X-RateLimit-Reset")
+    when = ""
+    if reset:
+        from datetime import datetime, timezone
+        when = " Resets at " + datetime.fromtimestamp(
+            int(reset) / 1000, timezone.utc).strftime("%Y-%m-%d %H:%M UTC") + "."
+    return f"Daily free-model request limit reached (OpenRouter free tier).{when}"

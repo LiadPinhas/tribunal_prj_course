@@ -16,7 +16,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable
 
-from tribunal.client import Backend, FakeBackend, ModelClient, OpenRouterBackend, Request
+from tribunal.client import (Backend, FakeBackend, FatalBackendError, ModelClient,
+                             OpenRouterBackend, Request)
 from tribunal.config import Profile, load_profile
 from tribunal.formats import validate
 from tribunal.prompts import ADVOCATE_IDS, JUDGE_IDS, load
@@ -78,7 +79,10 @@ def _call_agent(client: ModelClient, agent_id: str, model: str, user: str) -> Ag
     for attempt in range(1, MAX_ATTEMPTS + 1):
         request = Request(agent_id=agent_id, role=prompt.role, model=model,
                           system=prompt.text, user=message)
-        completion, record = client.call(request, attempt=attempt)
+        try:
+            completion, record = client.call(request, attempt=attempt)
+        except FatalBackendError as exc:  # retrying cannot help: stop the run now
+            raise RunFailed(f"{agent_id}: {exc}") from exc
         if completion is None:
             last_problems = [record.error]
             continue
