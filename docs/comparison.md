@@ -185,19 +185,75 @@ models cover the seven agents.
 - Judge A wrote "killed thousands" when stating the objection: the same kind of
   invented number as Grey Worm's.
 
+### Attempt 3 (failed: daily request cap)
+
+- Run: `runs/2026-12-22_182058_multi/` · first run with `judge_b_harm.v2`
+- Jon Snow answered; then every call got HTTP 429. Not a busy model this time:
+  the free tier allows 50 free-model requests per day, and the day's runs,
+  retries and availability test calls had used them up. The client waited and
+  retried anyway, spending requests that could not succeed.
+- Fix: a daily-cap 429 now stops the run at once, with the reset time
+  (commit `0ea2a87`).
+
+### Attempt 4 — fair re-run (2026-12-23)
+
+- Run: `runs/2026-12-23_100415_multi/` · commit `0ea2a87` · prompts v1, except
+  `judge_b_harm.v2` · same six models as attempt 2
+- New since attempt 2: the advocate side check, Judge B v2 with its
+  no-numbers gate, and the daily-cap fix.
+
+| Measure | Attempt 2 (12-22) | Attempt 4 (12-23) |
+|---|---|---|
+| Calls | 7 | 9 (2 retries) |
+| Valid on first try | 7/7, one on the wrong side | 5/7; all 7 valid after retry |
+| Total tokens | 61,863 | 66,884 |
+| Completion tokens | 33,448 | 35,676 |
+| Cost | $0.00 | $0.00 |
+| Latency, total | 1,323 s | 1,206 s (Tyrion's model 559 s) |
+| Fact citations | 119, none invalid | 97, none invalid |
+| Grey Worm's side | defense (wrong) | prosecution (right) |
+| Judge B numbers of people | none | none (v2) |
+
+| | Judge A — Duty and Right | Judge B — Harm and Liberty | Judge C — Power and Responsibility |
+|---|---|---|---|
+| Verdict | NOT JUSTIFIED | JUSTIFIED | JUSTIFIED |
+| Prompt | `judge_a_duty.v1.md` | `judge_b_harm.v2.md` | `judge_c_power.v1.md` |
+
+**Observations**
+
+- **Both retries did their job.** Jon Snow's first answer (Nemotron 3.5
+  Lightning) had no numbered points in its Argument; the format gate rejected it
+  and the retry was valid. Judge A's first call timed out at OpenRouter (504);
+  the retry worked. Retries cost 5,557 extra completion tokens and about 6
+  minutes.
+- **Grey Worm argued its own side this time**, on the first try, so the new side
+  check was not triggered. It is tested (with last run's wrong-side answer as a
+  fixture) but has not yet fired in a real run.
+- **Grey Worm (1.7B) is still the weakest answer**: it says "thousands" (its
+  profile does not forbid numbers, so no gate applies), credits Jon with "refusal
+  to grant mercy" (F5 says Daenerys refused), and its third point concedes a
+  defense argument ("removing her avoided a power struggle").
+- **Judge B v2 kept to the new rule.** It used the charge sheet's own wording
+  ("huge numbers of soldiers and ordinary people", F2), labelled its forecast
+  "Prediction (guess)", and named the harms the killing itself risked. One run
+  cannot show that v2 always holds, but the gate will catch it if not.
+- **Verdicts match attempt 2** for all three judges. Judge C gave JUSTIFIED in
+  both stage 3 runs, after NOT JUSTIFIED in stage 2.
+
 ## Summary across stages
 
-| | Stage 1: one model | Stage 2: two models | Stage 3: six models |
-|---|---|---|---|
-| Run | `2026-12-22_164406_single` | `2026-12-22_170200_split` | `2026-12-22_173452_multi` |
-| Distinct models | 1 | 2 | 6 |
-| Valid on first try | 7/7 | 7/7 | 7/7 (one on the wrong side) |
-| Total tokens | 39,205 | 55,804 | 61,863 |
-| Completion tokens | 10,753 | 25,231 | 33,448 |
-| Cost (USD) | 0.00 | 0.00 | 0.00 |
-| Latency | 206 s | 560 s | 1,323 s |
-| Failed attempts before it | 1 (rate limit) | 0 | 1 (false positive) |
-| Judge A / B / C | NOT / JUST / JUST | NOT / JUST / NOT | NOT / JUST / JUST |
+| | Stage 1: one model | Stage 2: two models | Stage 3: six models | Stage 3, fair re-run |
+|---|---|---|---|---|
+| Run | `2026-12-22_164406_single` | `2026-12-22_170200_split` | `2026-12-22_173452_multi` | `2026-12-23_100415_multi` |
+| Distinct models | 1 | 2 | 6 | 6 |
+| Judge B prompt | v1 | v1 | v1 | v2 |
+| Valid on first try | 7/7 | 7/7 | 7/7 (one on the wrong side) | 5/7 (7/7 after retry) |
+| Total tokens | 39,205 | 55,804 | 61,863 | 66,884 |
+| Completion tokens | 10,753 | 25,231 | 33,448 | 35,676 |
+| Cost (USD) | 0.00 | 0.00 | 0.00 | 0.00 |
+| Latency | 206 s | 560 s | 1,323 s | 1,206 s |
+| Failed attempts before it | 1 (busy model) | 0 | 1 (false positive) | 1 (daily cap) |
+| Judge A / B / C | NOT / JUST / JUST | NOT / JUST / NOT | NOT / JUST / JUST | NOT / JUST / JUST |
 
 **What changed as models were added**
 
@@ -206,19 +262,25 @@ models cover the seven agents.
    reasoning tokens, not fewer. On paid models, cost would have risen roughly in
    line with completion tokens (about 3× from stage 1 to stage 3).
 2. **The weakest model sets the floor.** One 1.7B advocate on the wrong side
-   was enough to make stage 3's verdicts an unfair test. Mixing models needs
-   checks on content (which side, invented facts), not only on format.
+   was enough to make the first stage 3 run an unfair test. Even on the right
+   side (fair re-run), it gave the weakest argument. Mixing models needs checks
+   on content (which side, invented numbers), not only on format.
 3. **Reliability drops as models are added.** Each extra free model is one
-   more thing that can be rate-limited, slow (857 s) or off-task.
+   more thing that can be rate-limited, slow (857 s), time out (504) or go
+   off-task. The fair re-run needed 2 retries; stages 1 and 2 needed none.
 4. **The judges were stable where it matters most for their principles:** Judge A
    (duty, lawful authority) gave NOT JUSTIFIED and Judge B (harm) gave
-   JUSTIFIED in all three runs. Judge C (power and responsibility) changed twice,
-   but each stage had a single run and stage 3 had unbalanced arguments, so this
-   cannot be separated from chance.
+   JUSTIFIED in all four runs, across three models for Judge B and two prompt
+   versions. Judge C (power and responsibility) gave JUSTIFIED in three runs
+   and NOT JUSTIFIED once (stage 2). With so few runs that one change cannot be
+   separated from chance.
+5. **Prompt fixes and gates work together.** Judge B v2 removed the guessed
+   numbers; the gate behind it means a relapse would be caught, not just
+   hoped against.
 
 **Limits of this comparison**
 
-- One run per stage. Repeating each profile would show which differences are
-  real.
+- One successful run per stage for stages 1 and 2, two for stage 3. Repeating
+  each profile would show which differences are real.
 - Free models only; costs are $0, so token counts stand in for cost.
 - Quality notes are by reading, against the measures listed at the top.

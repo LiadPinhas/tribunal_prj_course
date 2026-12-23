@@ -28,7 +28,7 @@ with the evidence in this repository. Status: ✅ met · ⏳ in progress · ❓ 
 |---|---|---|
 | Start with one model for all 7 roles | ✅ | Profile `single`; run `runs/2026-12-22_164406_single/` |
 | Then one model for advocates, another for judges | ✅ | Profile `split`; run `runs/2026-12-22_170200_split/` |
-| Work toward up to 7 different models through OpenRouter | ✅ | Profile `multi` (6 models: the others were rate-limited); run `runs/2026-12-22_173452_multi/` |
+| Work toward up to 7 different models through OpenRouter | ✅ | Profile `multi` (6 models: the others were rate-limited); runs `runs/2026-12-22_173452_multi/` and the fair re-run `runs/2026-12-23_100415_multi/` |
 | Measure the change in quality and cost at each step | ✅ | `docs/comparison.md` |
 
 ## Guidance from the modules
@@ -56,12 +56,11 @@ with the evidence in this repository. Status: ✅ met · ⏳ in progress · ❓ 
 | Follow the class schedule and document the work as it happens | ❓ | Work is documented as it happens (`CLAUDE.md` status log, one commit per change). The class schedule is in lesson slides not yet read. |
 | Keep context files from day one and maintain them | ✅ | `CLAUDE.md` added in the first working commit (`62a0a5b`) and updated at every step |
 | Commit before every agent run, with honest, atomic messages | ✅ | Real runs refuse to start with uncommitted changes (`tests/test_run.py::test_real_run_refuses_uncommitted_changes`); each `run.json` records the commit; failed runs are committed too |
-| Build verification gates that catch real failures | ✅ | 89 tests in `tests/`, run on every push by `.github/workflows/tests.yml`. Gates that caught real failures: format (A1–A6), judge isolation (P3), no tally (A8), advocate side, rate-limit handling. Each gate fix has a regression test. |
+| Build verification gates that catch real failures | ✅ | 98 tests in `tests/`, run on every push by `.github/workflows/tests.yml`. Gates that caught real failures: format (A1–A6, e.g. Jon Snow's answer with no numbered points on 2026-12-23), no tally (A8), advocate side, numbers of people (Judge B v2), rate limits and the daily cap. Judge isolation (P3) is guarded and tested. Each gate fix has a regression test. |
 | Leave the final state ready to merge | ⏳ | Tests pass, tree clean, README and docs current. Open items below. |
-| Work spread over time (checker: commits on ≥5 days over ≥2 weeks) | ⏳ | All commits so far are on 2026-12-22. |
+| Work spread over time (checker: commits on ≥5 days over ≥2 weeks) | ⏳ | Commits on 2 days so far (2026-12-22, 2026-12-23). |
 
 ## Open items
 
 - Read lesson slides 4, 6 and 7 for further instructions.
-- Re-run profile `multi` with the advocate side check, so stage 3 has a fair run.
 - Continue work on further days before the deadline (Monday 18 January 2027).

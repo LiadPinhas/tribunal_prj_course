@@ -135,6 +135,11 @@ docs/              course material, comparison.md (model progression),
   failed: daily free cap reached. Plan for 2026-12-23: (1) make the client stop
   at once on the daily-cap 429 instead of waiting and retrying; (2) test the 6
   models (6 requests); (3) re-run `multi`.
+- 2026-12-23: Client stops at once on the daily-cap 429 (commit `0ea2a87`).
+  Fair re-run of `multi`: `runs/2026-12-23_100415_multi/`, all 7 valid (2
+  retries: a format error and a 504 timeout), 66,884 tokens. Grey Worm on its
+  own side; Judge B v2 stated no numbers. Verdicts NOT / JUST / JUST.
+  Comparison updated in `docs/comparison.md`.
 - 2026-12-22: `judge_b_harm.v2`: forbids any number or count of people; gate
   enforces it via front matter `no_casualty_counts: true`. Not run yet. The same
   habit appears in Judge A, Grey Worm and Jon Snow answers (not changed).
@@ -172,8 +177,6 @@ docs/              course material, comparison.md (model progression),
 
 - One run per stage can't separate a real effect from model randomness. Repeat
   runs per profile (free models allow it) before drawing conclusions?
-- Re-run `multi` now that the side check exists, so stage 3 gets a fair run
-  (the recorded one had Grey Worm on the wrong side)?
 
 - Do lesson slides 4, 6 and 7 add instructions? (Not read yet.)
 - Apply `no_casualty_counts` to other agents too? Judge A, Grey Worm and Jon
