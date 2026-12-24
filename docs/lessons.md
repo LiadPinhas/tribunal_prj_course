@@ -29,11 +29,11 @@ Five required parts (slides 15–20):
 
 | Part | Slide | Status |
 |---|---|---|
-| 1. The goal and its reason, in one clear sentence; the standard is "show reasoned disagreement" | 16 | ❌ no project spec yet |
-| 2. Testable success criteria; e.g. "a verdict plus at least two reasons" | 17 | ◐ acceptance criteria A1–A9 exist in the charge sheet |
-| 3. Architectural guidance, a few sentences: boundaries, "reach the models through the existing client", reuse the existing store | 18, 21 | ❌ |
-| 4. The validation approach: the test, review or control case, written into the spec | 19 | ◐ tests exist; not written as a spec part |
-| 5. Known pitfalls, each written once: "a judge may return prose", "a model call may time out", "a charge sheet may lack its question" | 20 | ◐ the first two are handled in code; not written down; the third is not handled |
+| 1. The goal and its reason, in one clear sentence; the standard is "show reasoned disagreement" | 16 | ✅ `docs/spec.md` part 1 |
+| 2. Testable success criteria; e.g. "a verdict plus at least two reasons" | 17 | ✅ `docs/spec.md` part 2 (S1–S18) |
+| 3. Architectural guidance, a few sentences: boundaries, "reach the models through the existing client", reuse the existing store | 18, 21 | ✅ `docs/spec.md` part 3 |
+| 4. The validation approach: the test, review or control case, written into the spec | 19 | ✅ `docs/spec.md` part 4 |
+| 5. Known pitfalls, each written once: "a judge may return prose", "a model call may time out", "a charge sheet may lack its question" | 20 | ◐ written in `docs/spec.md` part 5 (P-1 to P-14); P-5 (missing question) is handled once the web form exists |
 
 Knuth's criteria as the target (slides 13–14): finiteness, definiteness, input
 and output, effectiveness; prose, one sentence per decision.
@@ -42,8 +42,8 @@ Process (slides 22–26):
 
 | Practice | Status |
 |---|---|
-| The agent interviews the student about the spec; **keep the questions alongside the answers** (slide 22) | ❌ |
-| Spiral turn: revise intent, update context, **commit and take a branch**, build, verify against criteria, record evidence (slide 25) | ◐ commits and evidence yes; all work so far on `main`, no branches |
+| The agent interviews the student about the spec; **keep the questions alongside the answers** (slide 22) | ✅ `docs/spec-interview.md` |
+| Spiral turn: revise intent, update context, **commit and take a branch**, build, verify against criteria, record evidence (slide 25) | ✅ from 2026-12-24 (first branch `spec-v1`); earlier work went straight to `main` |
 | Each turn ends with a milestone; lock what use confirmed (slide 26) | ◐ |
 
 Slides 29–34 restate the case, the two rounds, the open questions, the panel
@@ -55,19 +55,20 @@ Rules for the context file (`CLAUDE.md`):
 
 | Rule | Slide | Status |
 |---|---|---|
-| Under 200 lines | 47 | ✅ 184 lines, but growing with every status entry |
-| Cover four kinds of content: standards and processes; what good work looks like; how to approach work; **when to stop and ask** | 46 | ◐ no "when to stop and ask" section |
-| Focused, no kitchen-sink; no stale or contradictory context; re-read for rot on a schedule | 48, 55–56 | ◐ the dated status log and decisions grow without limit; better in a separate work log |
-| Write every correction down as a rule ("Demand the fixed form twice") | 51 | ◐ corrections are in the decisions log, not as rules |
-| Critical rules at the start or end of the file | 27–28 | ✅ "Rules the code must never break" is near the top |
+| Under 200 lines | 47 | ✅ 91 lines after the restructure |
+| Cover four kinds of content: standards and processes; what good work looks like; how to approach work; **when to stop and ask** | 46 | ✅ one section each |
+| Focused, no kitchen-sink; no stale or contradictory context; re-read for rot on a schedule | 48, 55–56 | ✅ dated log moved to `docs/worklog.md`; re-read at each turn's merge |
+| Write every correction down as a rule ("Demand the fixed form twice") | 51 | ✅ section "Rules learned from corrections" |
+| Critical rules at the start or end of the file | 27–28 | ✅ at the top, and the three most important repeated at the end |
 | AGENTS.md: project context, workflow rules, tool guidance, scope boundaries, conventions, tech stack | 41 | ◐ most are in CLAUDE.md; no AGENTS.md |
 | A file advises; a hook enforces (PreToolUse hook for commits, deletions, deploys) | 54 | ❌ optional |
 
 ## Summary of gaps
 
-1. **Web app**: browser form, backend server, database. The biggest gap.
+1. **Web app**: browser form, backend server, database. The biggest gap. Open.
 2. **Project specification** in the five parts of lesson 6, including the
-   interview questions and answers.
-3. **Branches** per turn of the spiral, merged when verified.
-4. **CLAUDE.md** restructured per lesson 7: a "when to stop and ask" section,
-   corrections as rules, the dated log moved out to a work log.
+   interview questions and answers. Done 2026-12-24 (`docs/spec.md`,
+   `docs/spec-interview.md`).
+3. **Branches** per turn of the spiral, merged when verified. In use from
+   2026-12-24.
+4. **CLAUDE.md** restructured per lesson 7. Done 2026-12-24.

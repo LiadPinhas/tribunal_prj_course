@@ -86,8 +86,8 @@ problems listed. If it fails again, the run stops and `run.json` records why.
 | `tribunal/` | The Python code |
 | `runs/` | Saved results of each run |
 | `tests/` | Verification gates |
-| `docs/` | Course material, the model comparison (`comparison.md`) and a requirements checklist (`requirements.md`) |
+| `docs/` | The specification (`spec.md`), the model comparison (`comparison.md`), a requirements checklist (`requirements.md`), what the lessons require (`lessons.md`), the spec interview (`spec-interview.md`), the work log (`worklog.md`), and the case asset pack |
 
 ## Status
 
-Work in progress. Steps 1–7 of 8 are done: real runs with one, two and six models, compared in `docs/comparison.md`. Results and the model comparison: `docs/comparison.md`.
+Work in progress. The engine and the model progression are done: real runs with one, two and six models, compared in `docs/comparison.md`. Next, per lessons 4 and 6: the web app (browser form, backend, database), built from the specification in `docs/spec.md`. History: `docs/worklog.md`.
