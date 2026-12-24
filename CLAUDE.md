@@ -51,6 +51,16 @@ and returns separate, reasoned verdicts.
 - Verification gates (tests in `tests/`) must pass before a commit.
 - Keep the final state ready to merge.
 
+## When to stop and ask
+
+The student's rule (spec interview, Q11, 2026-12-24): **do not stop for
+approval**; proceed with real runs, prompt versions, merges and dependencies.
+Always:
+- Keep secrets safe: the API key stays in `.env`; never print, log or commit it;
+  check run folders for `sk-or` before committing them.
+- Tell the student at once on the OpenRouter limit (daily cap) or any other
+  problem, and say what was and was not done.
+
 ## Layout
 
 ```
@@ -179,7 +189,8 @@ docs/              course material, comparison.md (model progression),
   runs per profile (free models allow it) before drawing conclusions?
 
 - Lessons 4, 6, 7 add a web app, a five-part spec, branches and context-file
-  rules: see `docs/lessons.md`. Plan to be agreed with the user.
+  rules: see `docs/lessons.md`. Spec interview done (`docs/spec-interview.md`);
+  next: write the five-part spec, then build the web app on branches.
 - Apply `no_casualty_counts` to other agents too? Judge A, Grey Worm and Jon
   Snow have also used "thousands"/"countless". Their profiles don't forbid it as
   explicitly, but the charge sheet gives no numbers (E2: label guesses).
