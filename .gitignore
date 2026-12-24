@@ -224,3 +224,6 @@ __marimo__/
 
 # Tribunal: dry runs with the fake model are not part of the record
 runs/_fake/
+
+# Lecturer slides: kept locally for reading, not published in this public repo
+docs/*.pptx

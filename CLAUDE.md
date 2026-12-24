@@ -178,7 +178,8 @@ docs/              course material, comparison.md (model progression),
 - One run per stage can't separate a real effect from model randomness. Repeat
   runs per profile (free models allow it) before drawing conclusions?
 
-- Do lesson slides 4, 6 and 7 add instructions? (Not read yet.)
+- Lessons 4, 6, 7 add a web app, a five-part spec, branches and context-file
+  rules: see `docs/lessons.md`. Plan to be agreed with the user.
 - Apply `no_casualty_counts` to other agents too? Judge A, Grey Worm and Jon
   Snow have also used "thousands"/"countless". Their profiles don't forbid it as
   explicitly, but the charge sheet gives no numbers (E2: label guesses).

@@ -53,7 +53,7 @@ with the evidence in this repository. Status: ✅ met · ⏳ in progress · ❓ 
 | Rule | Status | Evidence |
 |---|---|---|
 | Own repository, separate from the individual project | ✅ | This repository |
-| Follow the class schedule and document the work as it happens | ❓ | Work is documented as it happens (`CLAUDE.md` status log, one commit per change). The class schedule is in lesson slides not yet read. |
+| Follow the class schedule and document the work as it happens | ◐ | Work is documented as it happens (`CLAUDE.md` status log, one commit per change). Lessons 4, 6 and 7 read on 2026-12-24; their requirements and gaps are in `docs/lessons.md` (web app, five-part spec, branches, context file). |
 | Keep context files from day one and maintain them | ✅ | `CLAUDE.md` added in the first working commit (`62a0a5b`) and updated at every step |
 | Commit before every agent run, with honest, atomic messages | ✅ | Real runs refuse to start with uncommitted changes (`tests/test_run.py::test_real_run_refuses_uncommitted_changes`); each `run.json` records the commit; failed runs are committed too |
 | Build verification gates that catch real failures | ✅ | 98 tests in `tests/`, run on every push by `.github/workflows/tests.yml`. Gates that caught real failures: format (A1–A6, e.g. Jon Snow's answer with no numbered points on 2026-12-23), no tally (A8), advocate side, numbers of people (Judge B v2), rate limits and the daily cap. Judge isolation (P3) is guarded and tested. Each gate fix has a regression test. |
@@ -62,5 +62,7 @@ with the evidence in this repository. Status: ✅ met · ⏳ in progress · ❓ 
 
 ## Open items
 
-- Read lesson slides 4, 6 and 7 for further instructions.
+- Requirements from lessons 4, 6 and 7 (see `docs/lessons.md`): the web app
+  (browser form, backend, database), the five-part project specification,
+  branches per turn, and the context file per lesson 7.
 - Continue work on further days before the deadline (Monday 18 January 2027).
