@@ -66,6 +66,12 @@ New entries go at the end of each section.
 - 2026-12-24: First branch, `spec-v1`: five-part specification `docs/spec.md`
   (S1–S18, pitfalls P-1 to P-14); `CLAUDE.md` restructured per lesson 7, with
   this log split out.
+- 2026-12-25: Branch `web-backend`: form fields and checks (`tribunal/charge.py`,
+  S7, S8); run observer hooks and editable fields; SQLite store
+  (`tribunal/store.py`, S15); FastAPI JSON API and `py -m tribunal serve`
+  (`tribunal/web.py`, S9–S14, S17). Two bugs found by the new tests and fixed:
+  runs started in the same second shared a folder; opening the store would mark
+  another process's live run failed. 152 tests; smoke-tested over real HTTP.
 
 ## Decisions
 
@@ -101,3 +107,8 @@ New entries go at the end of each section.
 - 2026-12-24: One run at a time (spec P-13): parallel runs would share the
   daily request cap.
 - 2026-12-24: Lecturer slides are git-ignored; the repo is public.
+- 2026-12-25: Every run reports to an observer (run started, agent attempt,
+  call, answer, end); the database store is one observer. The run logic stays
+  the same for the command line and tests.
+- 2026-12-25: Command-line runs are recorded in the database too (interview Q8)
+  and are refused while a web run is live (P-13).

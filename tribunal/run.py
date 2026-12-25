@@ -18,6 +18,7 @@ from typing import Callable
 
 from tribunal.client import (Backend, FakeBackend, FatalBackendError, ModelClient,
                              OpenRouterBackend, Request)
+from tribunal.charge import ChargeFields, build_charge_sheet, default_fields
 from tribunal.config import Profile, load_profile
 from tribunal.formats import validate
 from tribunal.prompts import ADVOCATE_IDS, JUDGE_IDS, load
@@ -36,6 +37,17 @@ MAX_ATTEMPTS = 2  # one retry when an answer breaks the format or the call fails
 
 class RunFailed(RuntimeError):
     pass
+
+
+class RunObserver:
+    """Told about a run as it happens. The default does nothing; the database
+    store (tribunal/store.py) records each event."""
+
+    def run_started(self, meta: dict) -> None: ...
+    def agent_started(self, agent_id: str, attempt: int) -> None: ...
+    def call_logged(self, record) -> None: ...
+    def answer_saved(self, result: AgentResult) -> None: ...
+    def run_finished(self, meta: dict) -> None: ...
 
 
 def advocate_input(charge_sheet: str) -> str:
@@ -72,11 +84,14 @@ def _retry_note(problems: list[str]) -> str:
     )
 
 
-def _call_agent(client: ModelClient, agent_id: str, model: str, user: str) -> AgentResult:
+def _call_agent(client: ModelClient, agent_id: str, model: str, user: str,
+                observer: RunObserver | None = None) -> AgentResult:
     prompt = load(agent_id)
     message = user
     last_problems: list[str] = []
     for attempt in range(1, MAX_ATTEMPTS + 1):
+        if observer is not None:
+            observer.agent_started(agent_id, attempt)
         request = Request(agent_id=agent_id, role=prompt.role, model=model,
                           system=prompt.text, user=message)
         try:
@@ -97,6 +112,7 @@ def _call_agent(client: ModelClient, agent_id: str, model: str, user: str) -> Ag
 
 def run_tribunal(profile: Profile, client: ModelClient, charge_sheet: str,
                  on_result: Callable[[AgentResult], None] | None = None,
+                 observer: RunObserver | None = None,
                  ) -> tuple[list[AgentResult], list[AgentResult]]:
     """Run all 7 agents. ``on_result`` is called with each answer as soon as it
     passes the format check, so a run that fails later still keeps it."""
@@ -107,7 +123,7 @@ def run_tribunal(profile: Profile, client: ModelClient, charge_sheet: str,
 
     arguments = [
         done(_call_agent(client, agent_id, profile.models[agent_id],
-                         advocate_input(charge_sheet)))
+                         advocate_input(charge_sheet), observer))
         for agent_id in ADVOCATE_IDS
     ]
     rulings: list[AgentResult] = []
@@ -116,7 +132,8 @@ def run_tribunal(profile: Profile, client: ModelClient, charge_sheet: str,
         for earlier in rulings:  # P3: never show a judge another judge's ruling
             if earlier.text in user:
                 raise RunFailed(f"{judge_id} would see {earlier.prompt.id}'s ruling")
-        rulings.append(done(_call_agent(client, judge_id, profile.models[judge_id], user)))
+        rulings.append(done(_call_agent(client, judge_id, profile.models[judge_id], user,
+                                        observer)))
     return arguments, rulings
 
 
@@ -136,26 +153,44 @@ def make_backend(profile: Profile) -> Backend:
     return FakeBackend() if profile.backend == "fake" else OpenRouterBackend()
 
 
+DIRTY_MESSAGE = ("Uncommitted changes. The project rule is to commit before every agent "
+                 "run. Commit first (or pass --allow-dirty, which is recorded in run.json).")
+
+
 def execute(profile_name: str, out_root: Path | None = None, allow_dirty: bool = False,
-            backend: Backend | None = None, root: Path = ROOT) -> Path:
-    """Run the Tribunal end to end and save everything. Returns the run folder."""
+            backend: Backend | None = None, root: Path = ROOT,
+            fields: ChargeFields | None = None,
+            observer: RunObserver | None = None) -> Path:
+    """Run the Tribunal end to end and save everything. Returns the run folder.
+
+    ``fields``: the three editable charge-sheet fields (default: as in the case
+    file). ``observer``: told about each event as it happens."""
+    observer = observer or RunObserver()
+    fields = fields or default_fields()
     profile = load_profile(profile_name)
     commit, dirty = git_state(root)
     if profile.backend != "fake" and dirty and not allow_dirty:
-        raise RunFailed(
-            "Uncommitted changes. The project rule is to commit before every agent run. "
-            "Commit first (or pass --allow-dirty, which is recorded in run.json)."
-        )
+        observer.run_finished({"status": "failed", "error": DIRTY_MESSAGE})
+        raise RunFailed(DIRTY_MESSAGE)
     if out_root is None:
         out_root = root / "runs" / ("_fake" if profile.backend == "fake" else "")
-    run_id = f"{datetime.now():%Y-%m-%d_%H%M%S}_{profile.name}"
+    base_id = f"{datetime.now():%Y-%m-%d_%H%M%S}_{profile.name}"
+    run_id, n = base_id, 1
+    while (out_root / run_id).exists():  # two runs in the same second
+        n += 1
+        run_id = f"{base_id}_{n}"
     run_dir = out_root / run_id
     run_dir.mkdir(parents=True)
 
-    client = ModelClient(backend or make_backend(profile), log_path=run_dir / "calls.jsonl")
+    charge_sheet = build_charge_sheet(fields)
+    (run_dir / "charge_sheet.md").write_text(charge_sheet, encoding="utf-8")
+    client = ModelClient(backend or make_backend(profile), log_path=run_dir / "calls.jsonl",
+                         on_record=observer.call_logged)
     meta = {
         "run_id": run_id,
         "case": "TRB-JS-001",
+        "charge_fields": fields._asdict(),
+        "charge_fields_edited": fields != default_fields(),
         "profile": profile.name,
         "backend": profile.backend,
         "models": profile.models,
@@ -164,20 +199,24 @@ def execute(profile_name: str, out_root: Path | None = None, allow_dirty: bool =
         "uncommitted_changes": dirty,
         "started": datetime.now().isoformat(timespec="seconds"),
     }
+    observer.run_started(meta)
+
     def save(result: AgentResult) -> None:
         sub = "arguments" if result.prompt.role == "advocate" else "rulings"
         (run_dir / sub).mkdir(exist_ok=True)
         (run_dir / sub / f"{result.prompt.id}.md").write_text(result.text + "\n", encoding="utf-8")
+        observer.answer_saved(result)
 
     try:
-        arguments, rulings = run_tribunal(profile, client,
-                                          CASE_PATH.read_text(encoding="utf-8"), on_result=save)
+        arguments, rulings = run_tribunal(profile, client, charge_sheet, on_result=save,
+                                          observer=observer)
         problems = check_protocol_frame(meta, arguments, rulings)
         if problems:
             raise RunFailed("; ".join(problems))
     except RunFailed as exc:
         meta |= {"status": "failed", "error": str(exc)}
         _write_json(run_dir / "run.json", meta, client)
+        observer.run_finished(meta)
         raise
 
     rows = budget_rows(client.records, arguments + rulings)
@@ -187,6 +226,7 @@ def execute(profile_name: str, out_root: Path | None = None, allow_dirty: bool =
              "total_cost_usd": round(sum(r["cost_usd"] for r in rows), 6),
              "total_tokens": sum(r["total_tokens"] for r in rows)}
     _write_json(run_dir / "run.json", meta, client)
+    observer.run_finished(meta)
     return run_dir
 
 

@@ -46,7 +46,29 @@ real model runs; tests use a fake model).
 pytest
 ```
 
-## Run the Tribunal
+## Run the web app
+
+```bash
+py -m tribunal serve
+```
+
+Then open http://127.0.0.1:8000. The app runs only on your computer (it
+listens on 127.0.0.1) and keeps the API key on the server side.
+
+The backend's JSON API (the browser screens come next):
+
+| Request | What it does |
+|---|---|
+| `GET /api/defaults` | The form's three fields (defendant, act, exact question), their limits, the model profiles, and any run in progress |
+| `POST /api/cases` | Start a run with the three fields and a profile. Answers at once (202) while the run continues in the background. A missing or too-long field is refused (422) with each wrong field named; a second run while one is in progress is refused (409). |
+| `GET /api/cases` | Past cases, newest first, each judge's verdict kept separate |
+| `GET /api/cases/{id}` | One case: each agent's state, the rulings, the budget |
+
+Cases cannot be deleted or edited. Every case, answer and model call is stored
+in `data/tribunal.sqlite` (local, not committed); every run also writes its
+`runs/` folder.
+
+## Run the Tribunal from the command line
 
 Dry run with the built-in fake model (no key, no cost):
 

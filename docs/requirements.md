@@ -7,7 +7,7 @@ with the evidence in this repository. Status: ✅ met · ⏳ in progress · ❓ 
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| App that puts a hard decision before 7 AI agents and returns separate, reasoned verdicts | ✅ | `py -m tribunal run`; `tribunal/run.py` |
+| App that puts a hard decision before 7 AI agents and returns separate, reasoned verdicts | ✅ | `py -m tribunal run`; `tribunal/run.py`. Web app per lesson 4: backend `tribunal/web.py` and database `tribunal/store.py` done; browser screens next |
 | Case TRB-JS-001: was Jon Snow justified in killing Daenerys? | ✅ | `case/TRB-JS-001.md` |
 | 4 advocates, 2 for the defense and 2 for the prosecution | ✅ | `prompts/advocates/`; `tests/test_prompts.py::test_two_advocates_per_side` |
 | 3 judges, each reasoning from different principles | ✅ | `prompts/judges/`; `tests/test_prompts.py::test_judges_have_distinct_principles` |
@@ -56,9 +56,9 @@ with the evidence in this repository. Status: ✅ met · ⏳ in progress · ❓ 
 | Follow the class schedule and document the work as it happens | ◐ | Work is documented as it happens: `docs/worklog.md` (dated status and decisions), one commit per change. Lessons 4, 6, 7 read on 2026-12-24; their requirements and gaps are in `docs/lessons.md`. Specification per lesson 6 in `docs/spec.md`, from the interview in `docs/spec-interview.md`. Web app still to build. |
 | Keep context files from day one and maintain them | ✅ | `CLAUDE.md` added in the first working commit (`62a0a5b`), updated at every step, and restructured per lesson 7 on 2026-12-24 (focused, under 200 lines, four kinds of content, corrections as rules); the dated log moved to `docs/worklog.md` |
 | Commit before every agent run, with honest, atomic messages | ✅ | Real runs refuse to start with uncommitted changes (`tests/test_run.py::test_real_run_refuses_uncommitted_changes`); each `run.json` records the commit; failed runs are committed too |
-| Build verification gates that catch real failures | ✅ | 98 tests in `tests/`, run on every push by `.github/workflows/tests.yml`. Gates that caught real failures: format (A1–A6, e.g. Jon Snow's answer with no numbered points on 2026-12-23), no tally (A8), advocate side, numbers of people (Judge B v2), rate limits and the daily cap. Judge isolation (P3) is guarded and tested. Each gate fix has a regression test. |
+| Build verification gates that catch real failures | ✅ | 152 tests in `tests/`, run on every push by `.github/workflows/tests.yml`. Gates that caught real failures: format (A1–A6, e.g. Jon Snow's answer with no numbered points on 2026-12-23), no tally (A8), advocate side, numbers of people (Judge B v2), rate limits and the daily cap. Judge isolation (P3) is guarded and tested. Each gate fix has a regression test. |
 | Leave the final state ready to merge | ⏳ | Tests pass, tree clean, README and docs current. Open items below. |
-| Work spread over time (checker: commits on ≥5 days over ≥2 weeks) | ⏳ | Commits on 2 days so far (2026-12-22, 2026-12-23). |
+| Work spread over time (checker: commits on ≥5 days over ≥2 weeks) | ⏳ | Commits on 4 days so far (2026-12-22 to 2026-12-25). |
 
 ## Open items
 
