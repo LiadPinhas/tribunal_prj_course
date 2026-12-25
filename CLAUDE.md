@@ -70,6 +70,7 @@ saying what was and was not done.
 |---|---|
 | Set up | `py -m venv .venv`, `.venv\Scripts\activate`, `pip install -r requirements.txt` |
 | Tests | `pytest` (also run on every push by `.github/workflows/tests.yml`) |
+| Web app | `py -m tribunal serve` → http://127.0.0.1:8000 (one run at a time) |
 | Dry run (free) | `py -m tribunal run` → `runs/_fake/` (git-ignored) |
 | Real run | `py -m tribunal run --profile single\|split\|multi` (refuses uncommitted changes) |
 
@@ -81,7 +82,8 @@ saying what was and was not done.
 | `case/TRB-JS-001.md` | The charge sheet: facts F1–F8, questions, rules, output formats |
 | `prompts/` | 7 versioned agent prompts; rules and change log in its README |
 | `config/models.toml` | Model profiles: `fake`, `single`, `split`, `multi` |
-| `tribunal/` | `client` (model calls), `formats` (answer checks), `run` (order, isolation), `report` (protocol, budget), `config`, `prompts` |
+| `tribunal/` | `client` (model calls), `formats` (answer checks), `run` (order, isolation, observer), `report` (protocol, budget), `charge` (form fields), `store` (SQLite), `web` (FastAPI), `config`, `prompts` |
+| `data/` | Local SQLite database (git-ignored) |
 | `runs/` | One committed folder per real run |
 | `tests/` | Verification gates; `fixtures/` holds real failed answers |
 | `docs/` | `comparison.md`, `requirements.md`, `lessons.md`, `spec-interview.md`, `worklog.md` |
