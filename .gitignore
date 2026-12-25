@@ -227,3 +227,6 @@ runs/_fake/
 
 # Lecturer slides: kept locally for reading, not published in this public repo
 docs/*.pptx
+
+# Tribunal: the local SQLite database of cases (each run also writes a committed runs/ folder)
+data/
