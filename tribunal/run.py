@@ -174,7 +174,11 @@ def execute(profile_name: str, out_root: Path | None = None, allow_dirty: bool =
         raise RunFailed(DIRTY_MESSAGE)
     if out_root is None:
         out_root = root / "runs" / ("_fake" if profile.backend == "fake" else "")
-    run_id = f"{datetime.now():%Y-%m-%d_%H%M%S}_{profile.name}"
+    base_id = f"{datetime.now():%Y-%m-%d_%H%M%S}_{profile.name}"
+    run_id, n = base_id, 1
+    while (out_root / run_id).exists():  # two runs in the same second
+        n += 1
+        run_id = f"{base_id}_{n}"
     run_dir = out_root / run_id
     run_dir.mkdir(parents=True)
 

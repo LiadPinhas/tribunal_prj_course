@@ -259,3 +259,21 @@ def test_default_fields_are_recorded_as_unedited(tmp_path):
     assert meta["charge_fields_edited"] is False
     assert (run_dir / "charge_sheet.md").read_text(encoding="utf-8") == \
         CHARGE.replace("\r\n", "\n")
+
+
+def test_two_runs_in_the_same_second_get_separate_folders(tmp_path, monkeypatch):
+    """Regression: the second of two runs started within one second crashed,
+    because both got the same run id (found by the store tests, 2026-12-25)."""
+    import tribunal.run as run_module
+
+    class FrozenClock:
+        @staticmethod
+        def now():
+            from datetime import datetime as real
+            return real(2026, 12, 25, 12, 0, 0)
+
+    monkeypatch.setattr(run_module, "datetime", FrozenClock)
+    first = execute("fake", out_root=tmp_path)
+    second = execute("fake", out_root=tmp_path)
+    assert first.name == "2026-12-25_120000_fake"
+    assert second.name == "2026-12-25_120000_fake_2"
