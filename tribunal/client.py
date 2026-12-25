@@ -70,9 +70,11 @@ class Backend(Protocol):
 
 
 class ModelClient:
-    def __init__(self, backend: Backend, log_path: Path | None = None):
+    def __init__(self, backend: Backend, log_path: Path | None = None,
+                 on_record: Callable[[CallRecord], None] | None = None):
         self.backend = backend
         self.log_path = log_path
+        self.on_record = on_record  # told about every new or updated record
         self.records: list[CallRecord] = []
 
     def call(self, request: Request, attempt: int = 1) -> tuple[Completion | None, CallRecord]:
@@ -116,6 +118,8 @@ class ModelClient:
     def _log(self, record: CallRecord, note: str = "") -> None:
         if record not in self.records:
             self.records.append(record)
+        if self.on_record is not None:
+            self.on_record(record)
         if self.log_path is not None:
             self.log_path.parent.mkdir(parents=True, exist_ok=True)
             entry = asdict(record)

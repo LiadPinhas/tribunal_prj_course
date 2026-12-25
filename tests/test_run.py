@@ -179,3 +179,83 @@ def test_daily_cap_stops_the_run_without_a_second_attempt(tmp_path):
     assert len(tyrion) == 1  # no retry
     assert meta["status"] == "failed"
     assert [r.agent_id for r in backend.requests] == ["jon_snow", "tyrion_lannister"]
+
+
+# --- Observer hooks and editable fields (spec S10, S13, S16) -----------------
+
+from tribunal.charge import ChargeFields
+from tribunal.run import RunObserver
+
+
+class Recorder(RunObserver):
+    def __init__(self):
+        self.events = []
+
+    def run_started(self, meta):
+        self.events.append(("start", meta["run_id"]))
+
+    def agent_started(self, agent_id, attempt):
+        self.events.append(("agent", agent_id, attempt))
+
+    def call_logged(self, record):
+        self.events.append(("call", record.agent_id, record.outcome))
+
+    def answer_saved(self, result):
+        self.events.append(("answer", result.prompt.id, result.attempts))
+
+    def run_finished(self, meta):
+        self.events.append(("end", meta["status"]))
+
+
+def test_observer_hears_every_event_in_order(tmp_path):
+    rec = Recorder()
+    backend = FakeBackend(scripted={"grey_worm": ["broken"]})
+    execute("fake", out_root=tmp_path, backend=backend, observer=rec)
+    kinds = [e[0] for e in rec.events]
+    assert kinds[0] == "start" and kinds[-1] == "end"
+    assert rec.events[-1] == ("end", "ok")
+    assert ("agent", "grey_worm", 2) in rec.events  # the retry is announced
+    assert ("call", "grey_worm", "invalid_format") in rec.events  # outcome update heard
+    assert ("answer", "grey_worm", 2) in rec.events
+    answers = [e[1] for e in rec.events if e[0] == "answer"]
+    assert answers == list(ADVOCATE_IDS + JUDGE_IDS)
+
+
+def test_observer_hears_a_failed_run(tmp_path):
+    rec = Recorder()
+    with pytest.raises(RunFailed):
+        execute("fake", out_root=tmp_path, observer=rec,
+                backend=FakeBackend(scripted={"jon_snow": ["bad", "bad"]}))
+    assert rec.events[-1] == ("end", "failed")
+
+
+def test_observer_hears_the_uncommitted_changes_refusal(tmp_path, monkeypatch):
+    import tribunal.run as run_module
+    from tribunal.config import Profile
+
+    real = Profile("single", "openrouter", dict(PROFILE.models))
+    monkeypatch.setattr(run_module, "load_profile", lambda name: real)
+    monkeypatch.setattr(run_module, "git_state", lambda root: ("abc1234", True))
+    rec = Recorder()
+    with pytest.raises(RunFailed):
+        execute("single", out_root=tmp_path, backend=FakeBackend(), observer=rec)
+    assert rec.events == [("end", "failed")]
+
+
+def test_edited_fields_reach_the_agents_and_the_run_folder(tmp_path):  # S16
+    backend = FakeBackend()
+    fields = ChargeFields("Jon Snow", "He stabbed her in the throne room.", "Was it right?")
+    run_dir = execute("fake", out_root=tmp_path, backend=backend, fields=fields)
+    assert all("> Was it right?" in r.user for r in backend.requests)
+    assert "> Was it right?" in (run_dir / "charge_sheet.md").read_text(encoding="utf-8")
+    meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+    assert meta["charge_fields"]["question"] == "Was it right?"
+    assert meta["charge_fields_edited"] is True
+
+
+def test_default_fields_are_recorded_as_unedited(tmp_path):
+    run_dir = execute("fake", out_root=tmp_path)
+    meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+    assert meta["charge_fields_edited"] is False
+    assert (run_dir / "charge_sheet.md").read_text(encoding="utf-8") == \
+        CHARGE.replace("\r\n", "\n")
