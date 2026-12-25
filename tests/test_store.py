@@ -87,12 +87,22 @@ def test_cases_survive_a_restart(store, tmp_path):  # S15
     assert reopened.get_case(case_id)["status"] == "ok"
 
 
-def test_unfinished_case_is_marked_failed_on_restart(store):  # S15, P-10
+def test_unfinished_case_is_marked_failed_on_server_restart(store):  # S15, P-10
     case_id = store.create_case(default_fields(), load_profile("fake"))
     store.observer(case_id).run_started({"run_id": "r1", "commit": "abc"})
     reopened = Store(store.path)
+    reopened.recover_interrupted()
     case = reopened.get_case(case_id)
     assert case["status"] == "failed" and "stopped" in case["error"]
+
+
+def test_opening_the_store_does_not_touch_a_live_run(store):
+    """A command-line run opening the database must not mark the web server's
+    live run as failed."""
+    case_id = store.create_case(default_fields(), load_profile("fake"))
+    store.observer(case_id).run_started({"run_id": "r1", "commit": "abc"})
+    Store(store.path)  # e.g. another process opens it
+    assert store.get_case(case_id)["status"] == "running"
 
 
 def test_running_case_is_reported(store):  # P-13: one run at a time

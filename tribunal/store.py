@@ -93,7 +93,12 @@ class Store:
         self._lock = threading.Lock()
         with self._db() as db:
             db.executescript(SCHEMA)
-            # A case left queued or running belongs to a server that stopped.
+
+    def recover_interrupted(self) -> None:
+        """Mark cases left queued or running as failed. Call only when the web
+        server starts: another process (a command-line run) may be using the
+        database, and its live run must not be marked failed."""
+        with self._db() as db:
             db.execute(
                 "UPDATE cases SET status='failed', finished=?, "
                 "error='The server stopped during the run.' WHERE status IN (?, ?)",
