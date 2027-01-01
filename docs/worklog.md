@@ -80,6 +80,10 @@ New entries go at the end of each section.
   case page with 3 rulings and budget, list, server restart, case reopened;
   DELETE refused; no `sk-or` in any page; listening on 127.0.0.1 only. No model
   requests spent.
+- 2027-01-01: First real run through the web app: `single` profile, case 1,
+  `runs/2027-01-01_150319_single/` (commit `e2d8368`). 7/7 valid on the first
+  try, 37,492 tokens, 120 s, verdicts NOT / JUST / JUST. 8 free requests used
+  (1 model check, 7 agents). Single now has 2 of the 3 runs S18 needs.
 
 ## Decisions
 

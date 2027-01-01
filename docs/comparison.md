@@ -240,6 +240,45 @@ models cover the seven agents.
 - **Verdicts match attempt 2** for all three judges. Judge C gave JUSTIFIED in
   both stage 3 runs, after NOT JUSTIFIED in stage 2.
 
+## Repeat runs (spec S18)
+
+One run proves little (spec P-12), so each profile needs at least 3 successful
+runs. From 2027-01-01 the repeat runs are started through the web app (form at
+`/`, profile chosen in the list), which records them in the database and
+writes the same `runs/` folder.
+
+| Profile | Successful runs | Needed |
+|---|---|---|
+| `single` | 2: `2026-12-22_164406_single`, `2027-01-01_150319_single` | 3 |
+| `split` | 1: `2026-12-22_170200_split` | 3 |
+| `multi` | 2: `2026-12-22_173452_multi` (Grey Worm on the wrong side), `2026-12-23_100415_multi` | 3 |
+
+### `single`, run 2 (2027-01-01, through the web app)
+
+- Run: `runs/2027-01-01_150319_single/` · commit `e2d8368` · web case 1
+- Same model as stage 1 (`nvidia/nemotron-3-ultra-550b-a55b:free`), but
+  **Judge B used prompt v2** (stage 1 used v1), so the two single runs differ
+  in that one prompt.
+
+| Measure | Single, run 1 (12-22) | Single, run 2 (01-01) |
+|---|---|---|
+| Valid on first try | 7/7 | 7/7 |
+| Total tokens | 39,205 | 37,492 |
+| Prompt / completion tokens | 28,452 / 10,753 | 28,551 / 8,941 |
+| Advocates, tokens each | 3,717–4,221 | 3,873–4,168 |
+| Judges, tokens each | 7,690–7,931 | 6,666–7,696 |
+| Cost (USD) | 0.00 | 0.00 |
+| Latency, total | 205.8 s | 120.2 s (slowest call 26.0 s, Judge C) |
+| Fact citations | every agent cites F IDs, none invalid | 91, none invalid |
+| Judge A / B / C | NOT / JUST / JUST | NOT / JUST / JUST |
+
+The same model gave the same three verdicts in both runs, and about the same
+number of tokens. The time fell by 40%, which reflects how busy the free model
+was, not the Tribunal. Judge B v2 passed its check for numbers of people on the
+first try. Judge A again rests on public right and the universal law: a private
+person may not kill a ruler by his own judgment (F6, Q3). Judges B and C again
+find that no institution and no lesser measure was left (F3, F5).
+
 ## Summary across stages
 
 | | Stage 1: one model | Stage 2: two models | Stage 3: six models | Stage 3, fair re-run |
