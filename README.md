@@ -55,7 +55,14 @@ py -m tribunal serve
 Then open http://127.0.0.1:8000. The app runs only on your computer (it
 listens on 127.0.0.1) and keeps the API key on the server side.
 
-The backend's JSON API (the browser screens come next):
+| Page | What it shows |
+|---|---|
+| `/` | The form: defendant, act and exact question, pre-filled with case TRB-JS-001, and the model profile. A wrong field is named; only one case runs at a time. |
+| `/cases/{id}` | One case: the 7 agents and their state (reloads itself every 3 seconds while the run lasts), then the 3 rulings in full, side by side, the 4 arguments, and the budget. A failed case names the agent that failed and why. |
+| `/cases` | Past cases, newest first, with each judge's verdict in its own column |
+
+The pages are plain HTML rendered by the server, with no JavaScript. The same
+backend also answers in JSON:
 
 | Request | What it does |
 |---|---|
@@ -112,4 +119,4 @@ problems listed. If it fails again, the run stops and `run.json` records why.
 
 ## Status
 
-Work in progress. The engine and the model progression are done: real runs with one, two and six models, compared in `docs/comparison.md`. Next, per lessons 4 and 6: the web app (browser form, backend, database), built from the specification in `docs/spec.md`. History: `docs/worklog.md`.
+Work in progress. The engine and the model progression are done: real runs with one, two and six models, compared in `docs/comparison.md`. The web app (browser pages, backend, database) is built from the specification in `docs/spec.md` and verified with the fake profile. Next: real runs through the web app, at least 3 per profile (spec S18). History: `docs/worklog.md`.
