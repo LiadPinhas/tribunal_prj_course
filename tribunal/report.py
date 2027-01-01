@@ -37,6 +37,16 @@ AGGREGATION_PATTERNS = [
 ]
 
 
+def aggregation_problems(frame: str) -> list[str]:
+    """Aggregation wording in a frame (a protocol or a page with the agents'
+    words and identifiers blanked out): charge sheet A8, spec S12."""
+    return [
+        f"wording matches aggregation pattern {pat!r}"
+        for pat in AGGREGATION_PATTERNS
+        if re.search(pat, frame, flags=re.IGNORECASE)
+    ]
+
+
 def _demote(text: str) -> str:
     """Push an agent's '## ' headings down two levels so they nest in the report."""
     return re.sub(r"^(#+)", r"\1##", text.strip(), flags=re.MULTILINE)
@@ -120,11 +130,7 @@ def check_protocol_frame(meta: dict, arguments: list[AgentResult],
     # labels, not wording: e.g. the model "liquid/lfm-3-1.7b" contains "3-1",
     # which would otherwise look like a vote score.
     frame = re.sub(r"`[^`\n]*`", "`id`", frame)
-    problems = [
-        f"protocol wording matches aggregation pattern {pat!r}"
-        for pat in AGGREGATION_PATTERNS
-        if re.search(pat, frame, flags=re.IGNORECASE)
-    ]
+    problems = [f"protocol {p}" for p in aggregation_problems(frame)]
     if len(rulings) != 3:
         problems.append(f"protocol must report 3 rulings; got {len(rulings)}")
     if len({r.prompt.id for r in rulings}) != len(rulings):

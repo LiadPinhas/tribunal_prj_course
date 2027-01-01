@@ -11,7 +11,7 @@ Tribunal a real web app"). The four parts and what the slides ask of each:
 
 | Part | What the slides ask | Status |
 |---|---|---|
-| Browser (slides 27–28, 37) | A screen with the **three-part charge sheet** (the defendant, the act, the exact question); the user presses submit and reads the result. Nothing secret, nothing whose correctness must hold, lives in the browser. | ❌ (command line only) |
+| Browser (slides 27–28, 37) | A screen with the **three-part charge sheet** (the defendant, the act, the exact question); the user presses submit and reads the result. Nothing secret, nothing whose correctness must hold, lives in the browser. | ✅ `tribunal/pages.py`: the form with the three fields, the case page, the list; plain HTML, nothing secret and no decision in the browser |
 | Backend (slides 29–30, 37) | Checks the sheet, calls the model, **keeps the OpenRouter key on the server**, holds the prompts. The browser and backend talk through fetch / create / change / remove (HTTP GET, POST, PUT/PATCH, DELETE). | ✅ `tribunal/web.py` (FastAPI, 127.0.0.1 only): checks the sheet, starts runs, keeps the key on the server; GET and POST only, no delete or edit |
 | Database (slides 31–32, 37) | Stores **every charge sheet and its result, so a past case can be found**, and a **log of every model call**: model, verdict, tokens, cost, time. SQL or NoSQL is our choice (slide 32 asks us to say why). | ✅ `tribunal/store.py` (SQLite): cases, answers, model calls; each run also writes `runs/` |
 | Deployment (slides 33–34) | Makes the app reachable at a web address. Discussed, but not in the "Your build" list on slide 37. | — (not required by slide 37) |
@@ -66,7 +66,8 @@ Rules for the context file (`CLAUDE.md`):
 ## Summary of gaps
 
 1. **Web app**: backend and database done 2026-12-25 (branch `web-backend`);
-   the browser screens are next.
+   browser pages done 2027-01-01 (branch `web-frontend`). Real runs through
+   the web app are next.
 2. **Project specification** in the five parts of lesson 6, including the
    interview questions and answers. Done 2026-12-24 (`docs/spec.md`,
    `docs/spec-interview.md`).

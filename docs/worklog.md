@@ -72,6 +72,14 @@ New entries go at the end of each section.
   (`tribunal/web.py`, S9–S14, S17). Two bugs found by the new tests and fixed:
   runs started in the same second shared a folder; opening the store would mark
   another process's live run failed. 152 tests; smoke-tested over real HTTP.
+- 2027-01-01: Branch `web-frontend`: browser pages (`tribunal/pages.py`,
+  S7–S14): form, case page that reloads itself while the run lasts, list of
+  cases. The no-tally check is shared with the protocol (`aggregation_problems`).
+  174 tests; each new page test was seen to fail with its feature broken. Control
+  case (spec part 4) done on a real server with headless Edge: form, errors,
+  case page with 3 rulings and budget, list, server restart, case reopened;
+  DELETE refused; no `sk-or` in any page; listening on 127.0.0.1 only. No model
+  requests spent.
 
 ## Decisions
 
@@ -112,3 +120,10 @@ New entries go at the end of each section.
   the same for the command line and tests.
 - 2026-12-25: Command-line runs are recorded in the database too (interview Q8)
   and are refused while a web run is live (P-13).
+- 2027-01-01: Pages are rendered on the server, with no JavaScript: the case
+  page reloads itself with a meta refresh every 3 s while the run lasts. Every
+  page can then be tested in pytest, including the S12 check on the final HTML.
+  (The spec leaves the interior design to the implementer; this replaces the
+  "plain HTML and JavaScript" plan of 2026-12-24.)
+- 2027-01-01: The form and the JSON API share one `start_case()`, so both
+  follow the same rules.
