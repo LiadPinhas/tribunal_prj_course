@@ -119,4 +119,4 @@ problems listed. If it fails again, the run stops and `run.json` records why.
 
 ## Status
 
-Work in progress. The engine and the model progression are done: real runs with one, two and six models, compared in `docs/comparison.md`. The web app (browser pages, backend, database) is built from the specification in `docs/spec.md` and verified with the fake profile. Next: real runs through the web app, at least 3 per profile (spec S18). History: `docs/worklog.md`.
+Work in progress. The engine and the model progression are done: real runs with one, two and six models, compared in `docs/comparison.md`. The web app (browser pages, backend, database) is built from the specification in `docs/spec.md` and verified with the fake profile and with real runs: 5 real runs through the web app, for 3 successful runs per profile (spec S18). History: `docs/worklog.md`.

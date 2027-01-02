@@ -84,6 +84,14 @@ New entries go at the end of each section.
   `runs/2027-01-01_150319_single/` (commit `e2d8368`). 7/7 valid on the first
   try, 37,492 tokens, 120 s, verdicts NOT / JUST / JUST. 8 free requests used
   (1 model check, 7 agents). Single now has 2 of the 3 runs S18 needs.
+- 2027-01-02: Four more real runs through the web app (cases 2–5), each
+  committed before the next: single, split, split, multi. All ok; one retry
+  (Jon Snow in multi: no numbered points). 6 model checks + 29 calls = 35 free
+  requests. Every profile now has 3 successful runs (S18 met). Finding: Judges
+  A and B gave the same verdict in all 9 runs; Judge C (same model and prompt
+  throughout) changed in 3 of the 6 runs where other models wrote the
+  arguments. Corrected an earlier claim in `docs/comparison.md` ("three models"
+  for Judge B; the records show two).
 
 ## Decisions
 

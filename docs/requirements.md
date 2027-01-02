@@ -29,7 +29,7 @@ with the evidence in this repository. Status: ✅ met · ⏳ in progress · ❓ 
 | Start with one model for all 7 roles | ✅ | Profile `single`; run `runs/2026-12-22_164406_single/` |
 | Then one model for advocates, another for judges | ✅ | Profile `split`; run `runs/2026-12-22_170200_split/` |
 | Work toward up to 7 different models through OpenRouter | ✅ | Profile `multi` (6 models: the others were rate-limited); runs `runs/2026-12-22_173452_multi/` and the fair re-run `runs/2026-12-23_100415_multi/` |
-| Measure the change in quality and cost at each step | ✅ | `docs/comparison.md` |
+| Measure the change in quality and cost at each step | ✅ | `docs/comparison.md`: 3 successful runs per profile (spec S18), 9 in all |
 
 ## Guidance from the modules
 
@@ -58,10 +58,10 @@ with the evidence in this repository. Status: ✅ met · ⏳ in progress · ❓ 
 | Commit before every agent run, with honest, atomic messages | ✅ | Real runs refuse to start with uncommitted changes (`tests/test_run.py::test_real_run_refuses_uncommitted_changes`); each `run.json` records the commit; failed runs are committed too |
 | Build verification gates that catch real failures | ✅ | 152 tests in `tests/`, run on every push by `.github/workflows/tests.yml`. Gates that caught real failures: format (A1–A6, e.g. Jon Snow's answer with no numbered points on 2026-12-23), no tally (A8), advocate side, numbers of people (Judge B v2), rate limits and the daily cap. Judge isolation (P3) is guarded and tested. Each gate fix has a regression test. |
 | Leave the final state ready to merge | ⏳ | Tests pass, tree clean, README and docs current. Open items below. |
-| Work spread over time (checker: commits on ≥5 days over ≥2 weeks) | ⏳ | Commits on 5 days so far (2026-12-22 to 2027-01-01); the 2-week span needs a commit on or after 2027-01-05. |
+| Work spread over time (checker: commits on ≥5 days over ≥2 weeks) | ⏳ | Commits on 6 days so far (2026-12-22 to 2027-01-02); the 2-week span needs a commit on or after 2027-01-05. |
 
 ## Open items
 
-- Real runs through the web app, and at least 3 successful runs per profile
-  for the comparison (spec S18).
+- A commit on or after 2027-01-05, so the commits span 2 weeks.
+- Final check against this list before the deadline.
 - Continue work on further days before the deadline (Monday 18 January 2027).
