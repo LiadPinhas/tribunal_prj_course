@@ -1,0 +1,18 @@
+## Position
+The killing was justified because, on what Jon then knew, Daenerys had already massacred a surrendered city, declared she would repeat it elsewhere, and commanded forces no one else could restrain, leaving lethal force as the only apparent way to stop more killing.
+
+## Argument
+1. The danger was real and I saw it with my own eyes. After the bells rang, Daenerys kept burning King's Landing and killed huge numbers of soldiers and ordinary people (F2). I watched Grey Worm, acting on her authority, execute Lannister soldiers who had surrendered (F3). Then she called that conquest a liberation and said she would free other lands in the same way (F4). On those facts, I judged that more mass killing was likely and close enough to matter. (Guess: she would order Drogon and her armies to attack other cities. Facts behind: F1 and F4.)
+
+2. I had no realistic way to stop her at that moment. She alone commanded Drogon, the Unsullied, and the Dothraki (F1). Tyrion warned me she was a danger to others, including my sisters; I begged her for mercy, and as I understood her, she refused (F5). I met her alone in the throne room; she was unarmed and not attacking me, and there was no trial or warning (F6). Trying to arrest or restrain her would have meant confronting a dragon and armies that obeyed only her, with no court to turn to. (Guess: any attempt to seize her would have failed, probably costing me my life without saving anyone. Facts behind: F1, F3, and F6.)
+
+3. I acted from duty, not ambition, and I gained nothing. I loved Daenerys and had sworn her loyalty; by birth I had a claim to the throne, but I had said many times I did not want to use it (F7). Tyrion's words influenced me, I deceived someone who trusted me, and I used no public process (F5, F6). I broke my oath and betrayed her love. But I judged that letting a foreseeable massacre happen would be a worse betrayal of my duty to protect the weak. (Guess: more killing would follow if she lived. Facts behind: F2 and F4.)
+
+## Strongest point against you
+She was unarmed, not attacking me, and in my power; I killed her without trial or warning after deceiving her trust, and she had done nothing to me at that moment. That is a grave breach of oath, and her death may throw the kingdom into turmoil (guess based on F1 and F7). I do not deny any of it. But I was not executing a prisoner; I was trying to stop someone who had just burned a surrendered city and said she would do it again, while no one else present could restrain her or her dragon. I cannot know for certain she would have killed again, but on what I saw and heard, doing nothing was the greater betrayal.
+
+## Doubt
+The one fact that could change the outcome is whether Daenerys could have been stopped without killing her—whether she was bluffing about other lands, or whether I could have restrained her long enough for others to act. Facts behind: F4 (she said she would liberate other lands the same way), F6 (she was unarmed and not attacking me at that moment), and F1 (only she controlled Drogon). If either guess is wrong, the killing was not necessary.
+
+## Closing
+I loved her and swore her my oath. I broke both. She stood unarmed before me, and I stabbed her. I do not claim that act was clean. I saw her burn a city that had surrendered, heard her say she would do it again, and knew no court or cell could hold her while Drogon and her armies obeyed only her. I acted to stop more killing, not to take a throne I do not want. Whether that was enough to make it right is not mine to decide. I only ask the Tribunal to judge me by what I knew then, and to remember that I gained nothing.
