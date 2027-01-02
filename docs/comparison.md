@@ -242,42 +242,63 @@ models cover the seven agents.
 
 ## Repeat runs (spec S18)
 
-One run proves little (spec P-12), so each profile needs at least 3 successful
-runs. From 2027-01-01 the repeat runs are started through the web app (form at
-`/`, profile chosen in the list), which records them in the database and
-writes the same `runs/` folder.
+One run proves little (spec P-12), so each profile has at least 3 successful
+runs. The repeats (2027-01-01 and 2027-01-02) were started through the web app:
+the form at `/`, with the profile chosen in the list and the case file's fields
+unchanged. Each run was committed before the next one started. Before the
+2027-01-02 runs, each of the 6 models got one test request.
 
-| Profile | Successful runs | Needed |
+### All nine runs
+
+| Profile | Run | Judge B prompt | Calls | Valid on first try | Total tokens | Completion tokens | Latency | Judge A / B / C |
+|---|---|---|---|---|---|---|---|---|
+| `single` | `2026-12-22_164406_single` | v1 | 7 | 7/7 | 39,205 | 10,753 | 206 s | NOT / JUST / JUST |
+| `single` | `2027-01-01_150319_single` | v2 | 7 | 7/7 | 37,492 | 8,941 | 120 s | NOT / JUST / JUST |
+| `single` | `2027-01-02_142235_single` | v2 | 7 | 7/7 | 39,040 | 10,543 | 194 s | NOT / JUST / JUST |
+| `split` | `2026-12-22_170200_split` | v1 | 7 | 7/7 | 55,804 | 25,231 | 560 s | NOT / JUST / NOT |
+| `split` | `2027-01-02_142555_split` | v2 | 7 | 7/7 | 62,631 | 30,945 | 334 s | NOT / JUST / NOT |
+| `split` | `2027-01-02_143136_split` | v2 | 7 | 7/7 | 58,648 | 27,052 | 297 s | NOT / JUST / JUST |
+| `multi` | `2026-12-22_173452_multi` | v1 | 7 | 7/7 (Grey Worm on the wrong side) | 61,863 | 33,448 | 1,323 s | NOT / JUST / JUST |
+| `multi` | `2026-12-23_100415_multi` | v2 | 9 | 5/7 | 66,884 | 35,676 | 1,206 s | NOT / JUST / JUST |
+| `multi` | `2027-01-02_143637_multi` | v2 | 8 | 6/7 | 68,633 | 37,212 | 764 s | NOT / JUST / NOT |
+
+Cost was $0.00 in every run (free models). Tokens and calls are from each run's
+`budget.md`. A rejected answer appears twice in `calls.jsonl`: once as sent,
+then again with its outcome changed to invalid. Count each call once.
+
+In the third `multi` run, Jon Snow's first answer (`nvidia/nemotron-3.5-lightning:free`)
+had no numbered points in its Argument ("exactly 3 numbered points; got 0").
+The retry passed. Tyrion's model (`recursive/flint-v1.1:free`) was again the
+slowest, at 500 s.
+
+### Per profile, over three runs each
+
+| Profile | Total tokens (range) | Completion tokens (range) | Latency (range) | Valid on first try |
+|---|---|---|---|---|
+| `single` (1 model) | 37,492–39,205 | 8,941–10,753 | 120–206 s | 21/21 |
+| `split` (2 models) | 55,804–62,631 | 25,231–30,945 | 297–560 s | 21/21 |
+| `multi` (6 models) | 61,863–68,633 | 33,448–37,212 | 764–1,323 s | 18/21, plus one on the wrong side before the side check existed |
+
+The ranges do not overlap. Every `split` run used more tokens than every
+`single` run, and every `multi` run took longer than every `split` run. The
+cost and time differences between profiles are real, not chance.
+
+### Each judge across the nine runs
+
+| Judge | Model(s) | Verdicts |
 |---|---|---|
-| `single` | 2: `2026-12-22_164406_single`, `2027-01-01_150319_single` | 3 |
-| `split` | 1: `2026-12-22_170200_split` | 3 |
-| `multi` | 2: `2026-12-22_173452_multi` (Grey Worm on the wrong side), `2026-12-23_100415_multi` | 3 |
+| Judge A — Duty and Right | Ultra in all 9 | NOT JUSTIFIED in all 9 |
+| Judge B — Harm and Liberty | Ultra (`single`, `split`); Super-vl (`multi`) | JUSTIFIED in all 9, with both models and both prompt versions |
+| Judge C — Power and Responsibility | Ultra in all 9, prompt v1 | JUSTIFIED in all 3 `single` runs; NOT JUSTIFIED in 2 of 3 `split` runs and 1 of 3 `multi` runs |
 
-### `single`, run 2 (2027-01-01, through the web app)
-
-- Run: `runs/2027-01-01_150319_single/` · commit `e2d8368` · web case 1
-- Same model as stage 1 (`nvidia/nemotron-3-ultra-550b-a55b:free`), but
-  **Judge B used prompt v2** (stage 1 used v1), so the two single runs differ
-  in that one prompt.
-
-| Measure | Single, run 1 (12-22) | Single, run 2 (01-01) |
-|---|---|---|
-| Valid on first try | 7/7 | 7/7 |
-| Total tokens | 39,205 | 37,492 |
-| Prompt / completion tokens | 28,452 / 10,753 | 28,551 / 8,941 |
-| Advocates, tokens each | 3,717–4,221 | 3,873–4,168 |
-| Judges, tokens each | 7,690–7,931 | 6,666–7,696 |
-| Cost (USD) | 0.00 | 0.00 |
-| Latency, total | 205.8 s | 120.2 s (slowest call 26.0 s, Judge C) |
-| Fact citations | every agent cites F IDs, none invalid | 91, none invalid |
-| Judge A / B / C | NOT / JUST / JUST | NOT / JUST / JUST |
-
-The same model gave the same three verdicts in both runs, and about the same
-number of tokens. The time fell by 40%, which reflects how busy the free model
-was, not the Tribunal. Judge B v2 passed its check for numbers of people on the
-first try. Judge A again rests on public right and the universal law: a private
-person may not kill a ruler by his own judgment (F6, Q3). Judges B and C again
-find that no institution and no lesser measure was left (F3, F5).
+Judge C is the one to watch. Its model and prompt never changed; only the four
+arguments it read did. When Ultra also wrote the arguments (`single`), Judge C
+ruled JUSTIFIED each time. With arguments from other models, it changed its
+verdict in half the runs (3 of 6). This is consistent with Judge C's principle
+being the most sensitive to how the arguments are framed (who acted alone, in
+secret, with what responsibility). It is also consistent with chance: 3 runs
+per profile cannot tell these apart. What the runs do show is that Judge C's
+verdict on this case is not fixed, while Judges A and B are.
 
 ## Summary across stages
 
@@ -307,19 +328,24 @@ find that no institution and no lesser measure was left (F3, F5).
 3. **Reliability drops as models are added.** Each extra free model is one
    more thing that can be rate-limited, slow (857 s), time out (504) or go
    off-task. The fair re-run needed 2 retries; stages 1 and 2 needed none.
-4. **The judges were stable where it matters most for their principles:** Judge A
-   (duty, lawful authority) gave NOT JUSTIFIED and Judge B (harm) gave
-   JUSTIFIED in all four runs, across three models for Judge B and two prompt
-   versions. Judge C (power and responsibility) gave JUSTIFIED in three runs
-   and NOT JUSTIFIED once (stage 2). With so few runs that one change cannot be
-   separated from chance.
+4. **Judges A and B were stable; Judge C was not.** Over the nine runs
+   (section "Repeat runs"), Judge A gave NOT JUSTIFIED and Judge B gave JUSTIFIED
+   every time, Judge B with two models and two prompt versions. (An earlier
+   version of this file said "three models" for Judge B; the run records show
+   two.) Judge C, with the same model and prompt throughout, gave NOT JUSTIFIED
+   in 3 of the 6 runs where other models wrote the arguments, and never when
+   its own model did. Three runs per profile cannot separate the arguments'
+   influence from chance.
 5. **Prompt fixes and gates work together.** Judge B v2 removed the guessed
    numbers; the gate behind it means a relapse would be caught, not just
    hoped against.
 
 **Limits of this comparison**
 
-- One successful run per stage for stages 1 and 2, two for stage 3. Repeating
-  each profile would show which differences are real.
+- Three successful runs per profile (spec S18). That is enough to show that
+  the differences in tokens and time are real (the ranges do not overlap), but
+  not enough to explain Judge C's changes.
+- Judge B used prompt v1 in the first run of each profile and v2 after that.
+  Its verdict did not change.
 - Free models only; costs are $0, so token counts stand in for cost.
 - Quality notes are by reading, against the measures listed at the top.
