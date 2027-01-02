@@ -1,0 +1,20 @@
+## Position
+The killing was justified because Jon knew Daenerys had just massacred a surrendered city, declared she would repeat that conquest elsewhere, commanded Drogon and armies that obeyed her, and refused mercy, leaving no realistic alternative to prevent foreseeable mass murder.
+
+## Argument
+1. She had already shown what she would do, and said she would do it again. F2 records that after the bells she kept attacking King's Landing with Drogon, killing huge numbers of soldiers and ordinary people. F4 records her speech calling the conquest a liberation and announcing plans to free other lands in the same way. Jon could reasonably expect further massacres if she remained in power (guess; facts behind it: F2, F4).
+
+2. Every realistic alternative had failed or was out of reach. She commanded Drogon, the Unsullied, and the Dothraki (F1). Grey Worm was already executing surrendered soldiers on her authority after the surrender (F3). Tyrion warned Jon that she was a danger, and when Jon asked her to spare Tyrion and show mercy to opponents, she refused, as Jon understood her (F5). Arresting or restraining her would have meant confronting Drogon and armies that obeyed her; negotiation had just failed; withdrawing support would not disarm her; and public opposition would likely be crushed and endanger Jon's sisters (guess; facts behind it: F1, F3, F5). Her earlier good acts (F8) do not cancel what she had just done (F2).
+
+3. The people at risk were ordinary civilians and anyone who disagreed with her. F2 shows the mass killing after surrender; F5 identifies danger to Jon's sisters and others who opposed her. Killing her carried real harms: uncertain succession, revenge, possible fighting—and I do not argue that a good result automatically makes the method right. But weighed against a ruler with Drogon and two armies who had just burned a surrendered city and promised more of the same, Jon could reasonably judge that only her death would stop the next massacre (guess; facts behind it: F1, F2, F4).
+
+## Strongest point against you
+Jon killed Daenerys in the throne room while she was not attacking him, without trial or warning (F6). He acted as sole executioner in a collapsed legal order. His motive may have been mixed: love, loyalty, his own competing claim, and fear for his sisters (F7). I must also admit my own failures: I helped raise Daenerys to power, I betrayed Varys, I misjudged her many times, and I badly need to make up for them. That guilt may push me to excuse Jon's haste.
+
+Answer: Even so, the facts at that moment were stark. She had just burned a surrendered city (F2), commanded Drogon and forces that had already executed prisoners on her word (F1, F3), and announced further conquests (F4). A public process was impossible because she controlled the city and its armies, and an arrest attempt would have required overpowering Drogon and the Unsullied/Dothraki with no certainty of success (guess; facts behind it: F1, F3, F6). Her refusal of mercy (F5) left no off-ramp. Jon's claim and fears do not erase the danger to innocents (F2, F5).
+
+## Doubt
+Could Jon have taken Daenerys alive in the throne room? F6 says she was not attacking him and they were alone; we do not know how Drogon would have reacted to an arrest attempt or whether Jon could have restrained her long enough to remove her from power. If Drogon would have stood down or if Jon could have detained her without killing her, then killing her was not necessary (guess; facts behind it: F1, F6). This is the one uncertainty that could flip the verdict.
+
+## Closing
+I helped put her on that path. I betrayed Varys. I misjudged her again and again, and I need to answer for those failures. But a prediction is not proof, and Jon knew only what he could see: a city in ashes after the bells, a queen who called it liberation and promised more, armies and a dragon that obeyed her, and a refused plea for mercy. He had no trial, no cell, no force strong enough to hold her. He chose to stop a foreseeable slaughter rather than watch it repeat. Judge whether that choice, made at that moment, was right.
